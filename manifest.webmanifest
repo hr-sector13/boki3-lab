@@ -1,0 +1,16 @@
+{
+  "name": "日商簿記3級 仕訳ドリル",
+  "short_name": "簿記3級ドリル",
+  "description": "日商簿記3級 分野別ドリル仕訳90題と仕訳パターン一覧の学習アプリ",
+  "lang": "ja",
+  "display": "standalone",
+  "scope": "./",
+  "start_url": "./",
+  "theme_color": "#0B5A43",
+  "background_color": "#ffffff",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

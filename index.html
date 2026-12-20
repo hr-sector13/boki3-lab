@@ -1,0 +1,751 @@
+<!doctype html>
+<html lang="ja">
+<head><meta name="robots" content="noindex,nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" id="theme-color" content="#ffffff">
+<script>
+(function(){
+var c="light";
+try{ c=localStorage.getItem("boki3-theme-v1")||"light";}catch(e){}
+if(c!=="auto"&&c!=="light"&&c!=="dark") c="light";
+var dark=c==="dark"||(c==="auto"&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);
+document.documentElement.dataset.themeChoice=c;
+document.documentElement.dataset.theme=dark?"dark":"light";
+var m=document.getElementById("theme-color");
+if(m) m.setAttribute("content",dark?"#0A1F18":"#ffffff");
+})();
+</script>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="簿記3級ドリル">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<title>日商簿記3級 仕訳ドリル</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Noto+Serif+JP:wght@600;700;900&display=swap" rel="stylesheet">
+<style>
+/* ===== primitive tokens (boki3 palette) ===== */
+:root{
+--green-900:#0B5A43; --green-950:#06231B; --cream:#f7f1e3;
+--gold:#c9a859; --gold-deep:#8a6f2f; --gold-bright:#e6cc85; --orange:#EF7D1A;
+--ink:#1c2430; --dim-ink:#5d6874;
+--sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-6:24px; --sp-8:32px;
+--r-sm:8px; --r-md:12px; --r-lg:16px;
+--t-fast:150ms; --t-mid:250ms; --ease:cubic-bezier(.2,0,0,1);
+}
+/* ===== semantic tokens: light ===== */
+:root{
+color-scheme:light;
+--bg:#ffffff; --surface:#ffffff; --surface2:#f7f1e3; --text:#1c2430; --dim:#5d6874;
+--border:#e3ddcf; --navy:#0B5A43; --on-navy:#f7f1e3; --accent:#EF7D1A;
+--gold-text:#8a6f2f; --focus:#8a6f2f;
+--good:#1e7a4c; --good-bg:#e2f0e6; --bad:#b3402e; --bad-bg:#f8e7e1; --radius:16px;
+--shadow:0 1px 2px rgba(11,90,67,.06),0 4px 14px rgba(11,90,67,.07);
+--shadow-lg:0 2px 6px rgba(10,16,28,.18),0 16px 40px rgba(10,16,28,.25);
+}
+html[data-theme="dark"]{
+color-scheme:dark;
+--bg:#0A1F18; --surface:#0E2A20; --surface2:#143527; --text:#f0ead8; --dim:#a9b4c4;
+--border:#1E4633; --navy:#06231B; --gold-deep:#e0c07a; --gold-text:#e0c07a; --focus:#c9a859;
+--good:#5fc98d; --good-bg:#17382a; --bad:#f0927f; --bad-bg:#40231d;
+--shadow:0 1px 2px rgba(0,0,0,.3),0 4px 14px rgba(0,0,0,.25);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+html,body{overflow-x:hidden;max-width:100%}
+body{margin:0;background:var(--bg);color:var(--text);
+font-family:"Noto Sans JP","Hiragino Sans","Hiragino Kaku Gothic ProN",system-ui,sans-serif;
+line-height:1.7;letter-spacing:.04em;line-break:strict;
+padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+button{font:inherit;cursor:pointer;color:inherit;background:none;border:none;padding:0}
+button:disabled{opacity:.4;cursor:default}
+input,select{font:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+@supports (word-break:auto-phrase){
+h1,h2,h3,.menu button b{word-break:auto-phrase;text-wrap:balance}
+}
+.wrap{width:100%;max-width:880px;margin:0 auto;padding:0 var(--sp-4)}
+@media(min-width:900px){.wrap{padding:0 var(--sp-6)}}
+#hr-pass-gate{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:var(--bg,#fff);color:var(--text,#1c2430);padding:24px}
+#hr-pass-gate[hidden]{display:none}
+#hr-pass-gate .box{max-width:420px;width:100%}
+#hr-pass-gate h1{font-size:26px;margin:0 0 12px}
+#hr-pass-gate p{line-height:1.8;color:var(--dim)}
+#hr-pass-input{width:min(260px,70%);min-height:48px;padding:12px;border:1px solid var(--border);border-radius:var(--r-md);background:var(--surface);color:var(--text);font-size:16px}
+#hr-pass-btn{min-height:48px;padding:12px 16px;border-radius:var(--r-md);background:var(--navy);color:var(--on-navy);font-weight:700;margin-left:8px;transition:transform var(--t-fast) var(--ease)}
+#hr-pass-btn:active{transform:scale(.98)}
+#hr-pass-err{display:none;color:var(--bad);margin-top:12px;line-height:1.7}
+.hero{background:var(--navy);color:var(--on-navy);border-bottom:3px solid var(--gold);padding:24px 0}
+.hero-in{display:flex;gap:20px;align-items:center}
+.hero-in>*{min-width:0}
+.hero img.cover{width:118px;aspect-ratio:3/4;object-fit:cover;border-radius:var(--r-sm);box-shadow:0 10px 28px rgba(0,0,0,.45);border:1px solid rgba(201,167,91,.6);flex:none}
+@media(max-width:520px){.hero img.cover{width:92px}.hero-in{gap:14px}}
+.hero .kicker{color:var(--gold-bright);font-size:13px;font-weight:700;letter-spacing:.12em;margin:0 0 8px}
+.hero h1{font-family:"Noto Sans JP","Hiragino Sans",sans-serif;font-size:29px;font-weight:900;
+letter-spacing:.01em;margin:0 0 6px;line-height:1.3}
+.hero h1 .g{color:var(--gold);font-size:1em;vertical-align:baseline}
+.hero p{margin:0;font-size:14px;opacity:.88;line-height:1.7}
+.hero.compact{padding:12px 0 8px}
+.hero.compact .kicker{display:none}
+.hero.compact h1{font-size:19px;margin:0;line-height:1.35}
+.hero.compact p{display:none}
+.hero.compact img.cover{display:none}
+.install-bar{position:relative;padding:12px 16px 0;max-width:880px;margin:0 auto}
+.install-btn{display:flex;align-items:center;gap:12px;width:100%;text-align:left;
+border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);
+padding:12px 48px 12px 16px;box-shadow:var(--shadow);min-height:56px}
+.install-close{position:absolute;top:18px;right:16px;width:44px;height:44px;border-radius:50%;
+font-size:20px;line-height:1;color:var(--dim);display:flex;align-items:center;justify-content:center}
+.install-close:hover,.install-close:focus-visible{background:var(--surface2);color:var(--text)}
+.install-btn img{border-radius:8px}
+.ib-main{flex:1;min-width:0;display:flex;flex-direction:column}
+.ib-name{font-weight:700;font-size:15px}
+.ib-sub{font-size:12px;color:var(--dim);letter-spacing:.06em}
+.ib-arr{font-size:20px;color:var(--gold-text)}
+.install-guide{font-size:13px;line-height:1.7;color:var(--dim);margin:8px 2px 0}
+main{padding:16px 0 32px}
+.card{max-width:100%;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+box-shadow:var(--shadow);padding:16px;margin:0 0 16px}
+.card h2{font-size:17px;margin:0 0 12px}
+.card h3{font-size:15px;margin:16px 0 8px}
+.muted{color:var(--dim);font-size:13px;line-height:1.7}
+.menu{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media(max-width:560px){.menu{grid-template-columns:1fr}}
+.menu button{text-align:left;border:1px solid var(--border);border-radius:var(--radius);
+background:var(--surface);padding:16px;box-shadow:var(--shadow);min-height:72px;
+transition:background var(--t-fast) var(--ease),transform var(--t-fast) var(--ease)}
+.menu button:active{transform:scale(.98);background:var(--surface2)}
+@media(hover:hover){.menu button:hover{background:var(--surface2)}}
+.menu button b{display:block;font-size:16px;margin-bottom:4px}
+.menu button span{font-size:13px;color:var(--dim);line-height:1.5}
+.menu button .badge{float:right;background:var(--accent);color:#1c2430;font-weight:900;
+border-radius:999px;padding:1px 10px;font-size:13px}
+.chapter-row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;
+padding:12px 4px;border-bottom:1px solid var(--border);min-height:56px;
+transition:background var(--t-fast) var(--ease)}
+button.chapter-row:active{background:var(--surface2)}
+@media(hover:hover){button.chapter-row:hover{background:var(--surface2)}}
+.chapter-row:last-child{border-bottom:none}
+.chapter-row .grow{flex:1;min-width:0}
+.chapter-row .grow b{display:block;font-size:15px}
+.chapter-row .grow .muted{display:block;margin-top:2px}
+.bar{display:block;height:8px;background:var(--surface2);border-radius:99px;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width var(--t-mid) var(--ease)}
+.pill{display:inline-block;border:1px solid var(--gold);color:var(--gold-text);
+border-radius:999px;padding:1px 10px;font-size:12px;font-weight:700;margin-right:6px}
+.qmeta{font-size:13px;color:var(--dim);margin-bottom:8px}
+.qtext{font-size:17px;line-height:1.9;white-space:pre-wrap;margin:0 0 16px}
+.entry-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.entry-grid>*{min-width:0}
+@media(max-width:640px){.entry-grid{grid-template-columns:minmax(0,1fr)}}
+.side h3{margin:0 0 8px;font-size:15px}
+.side.debit h3{color:var(--gold-text)}
+.entry-row{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) 44px;gap:8px;margin-bottom:8px}
+.entry-row select{width:100%;min-width:0;min-height:48px;padding:12px;border:1px solid var(--border);
+border-radius:var(--r-md);background:var(--surface);color:var(--text);font-size:16px}
+.entry-row input{width:100%;min-width:0;min-height:48px;padding:12px;border:1px solid var(--border);
+border-radius:var(--r-md);background:var(--surface);color:var(--text);font-size:16px;text-align:right;
+font-variant-numeric:tabular-nums}
+.entry-row select:focus,.entry-row input:focus{border-color:var(--gold-text)}
+.entry-row .del{width:44px;min-height:48px;border:1px solid var(--border);border-radius:var(--r-md);color:var(--dim);
+transition:background var(--t-fast) var(--ease)}
+.entry-row .del:active{background:var(--surface2)}
+.add-row{display:inline-flex;align-items:center;min-height:48px;font-size:14px;color:var(--gold-text);font-weight:700;padding:12px 8px;border-radius:var(--r-md);
+transition:background var(--t-fast) var(--ease)}
+.add-row:active{background:var(--surface2)}
+.totals{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--dim);margin:12px 0}
+.totals b{color:var(--text);font-variant-numeric:tabular-nums}
+.btn{display:inline-flex;align-items:center;justify-content:center;background:var(--navy);color:var(--on-navy);font-weight:700;
+border-radius:var(--r-md);padding:12px 24px;min-height:52px;font-size:16px;border:1px solid var(--navy);
+transition:transform var(--t-fast) var(--ease),background var(--t-fast) var(--ease)}
+.btn:active{transform:scale(.98)}
+html[data-theme="dark"] .btn{background:var(--accent);color:#1c2430;border-color:var(--accent)}
+.btn.sub{background:var(--surface);color:var(--text);border:1px solid var(--border)}
+.btnrow{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px}
+.result{border-radius:var(--radius);padding:16px;margin:0 0 16px;font-weight:700}
+.result.ok{background:var(--good-bg);color:var(--good)}
+.result.ng{background:var(--bad-bg);color:var(--bad)}
+.answer-table{width:100%;border-collapse:collapse;font-size:15px;margin:8px 0}
+.answer-table td{padding:8px;border-bottom:1px solid var(--border)}
+.answer-table td.amt{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.answer-table .side-label{color:var(--dim);font-size:12px;white-space:nowrap;width:44px}
+.exp h3{font-size:14px;color:var(--gold-text);margin:16px 0 8px}
+.exp p{margin:0;line-height:1.85;font-size:15px;white-space:pre-wrap}
+.search-box{width:100%;min-height:52px;padding:12px;border:1px solid var(--border);border-radius:var(--r-md);
+background:var(--surface);color:var(--text);font-size:16px;margin-bottom:12px}
+.search-box:focus{border-color:var(--gold-text)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.chips button{border:1px solid var(--border);border-radius:999px;padding:12px 16px;min-height:48px;
+font-size:14px;background:var(--surface);font-variant-numeric:tabular-nums;
+transition:background var(--t-fast) var(--ease),transform var(--t-fast) var(--ease)}
+.chips button:active{transform:scale(.97)}
+.chips button.on{background:var(--navy);color:var(--on-navy);border-color:var(--navy)}
+html[data-theme="dark"] .chips button.on{background:var(--accent);color:#1c2430;border-color:var(--accent)}
+.pattern{border-bottom:1px solid var(--border);padding:12px 4px}
+.pattern:last-child{border-bottom:none}
+.pattern b{display:block;font-size:15px}
+.pattern .pat{font-size:14px;margin:4px 0;line-height:1.7}
+.pattern .refs{font-size:13px;color:var(--dim)}
+.pattern .refs button{color:var(--gold-text);font-weight:700;text-decoration:underline;padding:12px 8px;margin:-8px 0;display:inline-block}
+.stat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;text-align:center}
+.stat-grid .num{font-size:26px;font-weight:900;font-variant-numeric:tabular-nums}
+.stat-grid .lab{font-size:12px;color:var(--dim)}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;
+background:var(--surface);border-top:1px solid var(--border);
+padding-bottom:env(safe-area-inset-bottom,0px)}
+.tabbar button{flex:1;padding:12px 4px 8px;min-height:60px;font-size:12px;color:var(--dim);font-weight:700;
+transition:color var(--t-fast) var(--ease),background var(--t-fast) var(--ease)}
+.tabbar button:active{background:var(--surface2)}
+.tabbar button.on{color:var(--gold-text)}
+.tabbar button span{display:block;font-size:18px;line-height:1.2}
+.modal-bg{position:fixed;inset:0;background:rgba(10,16,28,.55);z-index:100;
+display:flex;align-items:center;justify-content:center;padding:24px}
+.modal{background:var(--surface);border-radius:var(--r-lg);box-shadow:var(--shadow-lg);padding:24px;max-width:360px;width:100%;text-align:center}
+.pin-dots{display:flex;gap:12px;justify-content:center;margin:16px 0}
+.pin-dots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--gold)}
+.pin-dots i.on{background:var(--gold)}
+.pin-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.pin-pad button{border:1px solid var(--border);border-radius:var(--r-md);padding:12px;min-height:56px;font-size:18px;font-weight:700;background:var(--surface);
+transition:background var(--t-fast) var(--ease),transform var(--t-fast) var(--ease)}
+.pin-pad button:active{background:var(--surface2);transform:scale(.97)}
+.theme-row{display:flex;gap:8px}
+.theme-row button{flex:1;border:1px solid var(--border);border-radius:var(--r-md);padding:12px;min-height:48px;background:var(--surface);
+transition:background var(--t-fast) var(--ease)}
+.theme-row button:active{background:var(--surface2)}
+.theme-row button.on{background:var(--navy);color:var(--on-navy)}
+html[data-theme="dark"] .theme-row button.on{background:var(--accent);color:#1c2430}
+.danger{color:var(--bad);font-weight:700}
+@media (prefers-reduced-motion: reduce){
+*,*::before,*::after{transition:none!important;animation:none!important}
+.btn:active,.menu button:active,.chips button:active,.pin-pad button:active{transform:none}
+}
+</style>
+</head>
+<body>
+<div id="hr-pass-gate" hidden>
+  <div class="box">
+    <h1>購入者特典アプリ</h1>
+    <p>本書の巻末案内ページに書かれた合言葉を入力してください。一度入力すれば、この端末では次から聞かれません。</p>
+    <input id="hr-pass-input" type="text" autocomplete="off" autocapitalize="off" placeholder="合言葉">
+    <button id="hr-pass-btn" type="button">開く</button>
+    <div class="err" id="hr-pass-err">合言葉が違います。巻末の案内ページを確認してください。</div>
+  </div>
+</div>
+<script>
+(function(){
+  var KEY="boki3-gate";
+  var OK=["karikata"];
+  function norm(s){return (s||"").replace(/[\s　]/g,"").toLowerCase();}
+  var gate=document.getElementById("hr-pass-gate");
+  try{ if(localStorage.getItem(KEY)==="ok") return; }catch(e){}
+  gate.hidden=false;
+  document.documentElement.style.overflow="hidden";
+  var input=document.getElementById("hr-pass-input");
+  var err=document.getElementById("hr-pass-err");
+  function tryOpen(){
+    if(OK.indexOf(norm(input.value))>=0){
+      try{ localStorage.setItem(KEY,"ok"); }catch(e){}
+      gate.remove();
+      document.documentElement.style.overflow="";
+    }else{
+      err.style.display="block";
+      input.select();
+    }
+  }
+  document.getElementById("hr-pass-btn").addEventListener("click",tryOpen);
+  input.addEventListener("keydown",function(e){ if(e.key==="Enter") tryOpen(); });
+  setTimeout(function(){ input.focus(); },50);
+})();
+</script>
+
+<script>
+/* 匿名の利用統計（Abacus）: 合言葉を通った後の「開いた回数」だけを
+   日別と累計で数える。個人を特定する情報・学習データは送らない。
+   本番ドメイン以外（ローカル確認など）では数えない。 */
+(function(){
+  var APP="boki3";
+  var NS="hr-gakushu.github.io";
+  if(location.hostname!=="hr-gakushu.github.io") return;
+  if(navigator.webdriver) return;
+  var done=false;
+  function jstDate(){
+    try{
+      var s=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Tokyo",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+      if(/^\d{4}-\d{2}-\d{2}$/.test(s)) return s.replace(/-/g,"");
+    }catch(e){}
+    var d=new Date(),p=function(n){return (n<10?"0":"")+n;};
+    return ""+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate());
+  }
+  function hit(key){
+    try{
+      fetch("https://abacus.jasoncameron.dev/hit/"+NS+"/"+key,
+        {mode:"cors",cache:"no-store",credentials:"omit",referrerPolicy:"no-referrer",keepalive:true})
+        .catch(function(){});
+    }catch(e){}
+  }
+  function count(){
+    if(done) return; done=true;
+    var sk="hr-analytics-counted-"+APP;
+    try{
+      if(sessionStorage.getItem(sk)) return;
+      sessionStorage.setItem(sk,"1");
+    }catch(e){}
+    hit(APP+"-open-"+jstDate());
+    hit(APP+"-open-total");
+  }
+  function passed(){
+    try{ if(localStorage.getItem("hr-gakushu-pass-v1")==="ok") return true; }catch(e){}
+    return !document.getElementById("hr-pass-gate");
+  }
+  if(passed()){ count(); return; }
+  var btn=document.getElementById("hr-pass-btn");
+  var input=document.getElementById("hr-pass-input");
+  function check(){ if(passed()) count(); }
+  if(btn) btn.addEventListener("click",check);
+  if(input) input.addEventListener("keydown",function(e){ if(e.key==="Enter") check(); });
+})();
+</script>
+
+
+
+<div class="install-bar" id="installBar" hidden>
+<button class="install-btn" id="installBtn" type="button">
+<img src="icons/icon-192.png" alt="" width="36" height="36">
+<span class="ib-main"><span class="ib-name" id="installName">アプリとしてインストール</span><span class="ib-sub" id="installSub">INSTALL APP — ホーム画面から開けます</span></span>
+<span class="ib-arr" aria-hidden="true" id="installArr">↓</span>
+</button>
+<button class="install-close" id="installClose" type="button" aria-label="インストール案内を閉じる">×</button>
+<p class="install-guide" id="installGuide" hidden>画面下（または上）の<b>共有ボタン</b>を押して、<b>「ホーム画面に追加」</b>を選んでください。ホーム画面のアイコンから開くと、この案内は表示されなくなります。</p>
+</div>
+<header class="hero" id="hero"><div class="wrap hero-in">
+<img class="cover" src="cover.jpg" alt="">
+<div>
+<p class="kicker">実践形式 × 詳細解説</p>
+<h1>日商簿記<span class="g">3級</span> 仕訳ドリル</h1>
+<p>仕訳90題と仕訳パターン一覧を、<br>スマホで反復できる購入者特典アプリです。</p>
+</div>
+</div></header>
+<main class="wrap" id="app"></main>
+<nav class="tabbar" id="tabbar" aria-label="メインメニュー"></nav>
+<div id="modal"></div>
+<script>
+"use strict";
+const DATA = {"questions": [{"num": 1, "chapter": 1, "chapterName": "現金・預金", "topic": "現金売上", "level": "基本", "text": "パン屋の店頭で、パン ¥48,500 を現金で販売した。", "debit": [["現金", 48500]], "credit": [["売上", 48500]], "sections": {"根拠": "商品を売って現金を受け取ったら、現金（資産）の増加と売上（収益）の発生を記録します。簿記の出発点になる仕訳です。", "引っかけ": "売上は「受け取った金額」で計上します。原価（パンの材料費など）はこの仕訳には出てきません。3分法では、売上原価は決算でまとめて計算します。", "関連論点": "掛けで売った場合は借方が売掛金になります（問14）。現金か掛けかで、借方の科目だけが変わります。"}, "answerText": "（借方）現金 48,500 ／ （貸方）売上 48,500"}, {"num": 2, "chapter": 1, "chapterName": "現金・預金", "topic": "普通預金への預入", "level": "基本", "text": "レジの売上金 ¥120,000 を普通預金口座へ預け入れた。", "debit": [["普通預金", 120000]], "credit": [["現金", 120000]], "sections": {"根拠": "現金が減って普通預金が増える、資産同士の振り替えです。収益・費用は発生しません。", "引っかけ": "預け入れた時点で売上をもう一度計上しないこと。売上は販売した時点で計上済みです。ここは「お金の置き場所が変わっただけ」です。", "関連論点": "2027年度版区分表では「普通預金」が明記されました。普通預金と当座預金は別の勘定で管理します。"}, "answerText": "（借方）普通預金 120,000 ／ （貸方）現金 120,000"}, {"num": 3, "chapter": 1, "chapterName": "現金・預金", "topic": "当座預金への預入", "level": "基本", "text": "手元の現金 ¥300,000 を当座預金口座へ預け入れた。", "debit": [["当座預金", 300000]], "credit": [["現金", 300000]], "sections": {"根拠": "問2と同じ資産の振り替えで、行き先が当座預金になっただけです。", "引っかけ": "当座預金は事業用の決済口座で、普通預金とは異なり、利息が付かない代わりに当座借越（問10）の仕組みがあります。口座の種類を取り違えないこと。", "関連論点": "複数の預金口座がある場合は、口座ごとに勘定（または補助簿）で残高を管理します。"}, "answerText": "（借方）当座預金 300,000 ／ （貸方）現金 300,000"}, {"num": 4, "chapter": 1, "chapterName": "現金・預金", "topic": "口座振替による費用支払", "level": "基本", "text": "インターネット回線の利用料 ¥8,800 が普通預金口座から自動引き落としされた。通信費として処理する。", "debit": [["通信費", 8800]], "credit": [["普通預金", 8800]], "sections": {"根拠": "費用の発生と、普通預金（資産）の減少を記録します。現金が動いていなくても、預金が減れば支払いです。", "引っかけ": "「現金を払っていないから仕訳なし」は誤りです。口座振替・自動引き落としも立派な支払取引です。", "関連論点": "水道光熱費や保険料の引き落としも同じ型です。貸方が「普通預金」か「当座預金」かは、引き落とされた口座で決まります。"}, "answerText": "（借方）通信費 8,800 ／ （貸方）普通預金 8,800"}, {"num": 5, "chapter": 1, "chapterName": "現金・預金", "topic": "現金過不足・不足", "level": "標準", "text": "閉店後のレジ締めで現金の実際有高を調べたところ ¥96,400 であり、現金勘定の帳簿残高 ¥98,000 と一致しなかった。相違の原因は不明である。", "debit": [["現金過不足", 1600]], "credit": [["現金", 1600]], "sections": {"根拠": "帳簿より実際が 1,600 少ない「不足」です。まず現金勘定を実際有高に合わせ、不足分は現金過不足勘定に仮置きします。現金過不足は原因が分かるまでの置き場で、費用ではありません。", "計算過程": "不足額 ＝ 帳簿残高 98,000 − 実際有高 96,400 ＝ **1,600**。", "引っかけ": "⚠ 不足が見つかった時点で直ちに雑損にするのは誤りです。雑損へ振り替えるのは、原因不明のまま決算日を迎えたときだけです。", "関連論点": "実際有高の方が多い「過剰」は仕訳が逆になります（問6）。"}, "answerText": "（借方）現金過不足 1,600 ／ （貸方）現金 1,600"}, {"num": 6, "chapter": 1, "chapterName": "現金・預金", "topic": "現金過不足・過剰", "level": "標準", "text": "現金の実際有高は ¥57,300、現金勘定の帳簿残高は ¥55,000 であった。相違の原因は不明である。", "debit": [["現金", 2300]], "credit": [["現金過不足", 2300]], "sections": {"根拠": "実際が帳簿より 2,300 多い「過剰」です。現金勘定を実際有高まで増やし、相手科目に現金過不足を貸方で置きます。", "計算過程": "過剰額 ＝ 実際有高 57,300 − 帳簿残高 55,000 ＝ **2,300**。", "引っかけ": "過剰分をその場で雑益にするのも誤りです。問5と同じで、雑益へ振り替えるのは決算日まで原因が分からなかった場合だけです。", "関連論点": "不足は現金過不足が借方、過剰は貸方。「現金勘定を実際有高に合わせる」ことを先に考えると、向きを間違えません。"}, "answerText": "（借方）現金 2,300 ／ （貸方）現金過不足 2,300"}, {"num": 7, "chapter": 1, "chapterName": "現金・預金", "topic": "現金過不足・原因判明", "level": "応用", "text": "現金過不足勘定の借方残高 ¥4,200 のうち、¥3,000 は水道光熱費の支払いを記帳していなかったことが判明した。", "debit": [["水道光熱費", 3000]], "credit": [["現金過不足", 3000]], "sections": {"根拠": "原因が分かった分は、現金過不足勘定から本来の科目へ振り替えます。ここでは水道光熱費の記帳漏れだったので、費用を計上し、仮置きしていた現金過不足を取り崩します。", "引っかけ": "現金勘定は動かしません。現金は（問5のように）不足が分かった時点で実際有高に合わせてあります。ここで直すのは「仮置きの置き場」の中身だけです。", "関連論点": "残りの 1,200 は原因不明のまま残ります。決算日まで分からなければ雑損へ振り替えます。流れは「仮置き → 判明すれば振替 → 決算で雑損・雑益」です。"}, "answerText": "（借方）水道光熱費 3,000 ／ （貸方）現金過不足 3,000"}, {"num": 8, "chapter": 1, "chapterName": "現金・預金", "topic": "小口現金・前渡し", "level": "標準", "text": "定額資金前渡法（インプレスト・システム）により、小口現金として当座預金から ¥30,000 を引き出して用度係に渡した。", "debit": [["小口現金", 30000]], "credit": [["当座預金", 30000]], "sections": {"根拠": "少額の支払い用に、あらかじめ一定額を用度係へ渡しておく仕組みが小口現金です。渡した時点では費用は発生せず、小口現金（資産）が増えるだけです。", "引っかけ": "渡した 30,000 をその場で費用にしないこと。費用になるのは、実際に使われた分が報告されたときです（問9）。", "関連論点": "小口現金の出入りは小口現金出納帳で管理します。"}, "answerText": "（借方）小口現金 30,000 ／ （貸方）当座預金 30,000"}, {"num": 9, "chapter": 1, "chapterName": "現金・預金", "topic": "小口現金・支払報告と補給", "level": "標準", "text": "用度係から小口現金の支払報告を受けた。内訳は旅費交通費 ¥8,500、消耗品費 ¥6,500、通信費 ¥3,000 であり、直ちに当座預金から同額を補給した。", "debit": [["旅費交通費", 8500], ["消耗品費", 6500], ["通信費", 3000]], "credit": [["当座預金", 18000]], "sections": {"根拠": "定額資金前渡法では、支払報告を受けた時点で費用を計上し、使った分だけ補給して小口現金を常に定額（30,000）に戻します。補給額は報告額の合計 18,000 です。", "計算過程": "補給額 ＝ 8,500 ＋ 6,500 ＋ 3,000 ＝ **18,000**。補給後の小口現金 ＝ 30,000 − 18,000 ＋ 18,000 ＝ 30,000 で定額に戻ります。", "引っかけ": "⚠ 補給の仕訳で貸方を「小口現金」にしないこと。お金が出ていくのは当座預金です。小口現金勘定は、定額を維持する限り動きません。ここがこの論点の一番の落とし穴です。", "関連論点": "補給をせず報告だけ受ける場合は、（借）各費用 ／（貸）小口現金 となります。問題文に「補給した」とあるかどうかで貸方が変わります。"}, "answerText": "（借方）旅費交通費 8,500、消耗品費 6,500、通信費 3,000 ／ （貸方）当座預金 18,000"}, {"num": 10, "chapter": 1, "chapterName": "現金・預金", "topic": "当座借越", "level": "応用", "text": "買掛金 ¥450,000 を当座預金口座から支払った。なお、当座預金残高は ¥380,000 であったが、銀行との当座借越契約（借越限度額 ¥1,000,000）の範囲内である。", "debit": [["買掛金", 450000]], "credit": [["当座預金", 450000]], "sections": {"根拠": "残高を超える支払いでも、借越契約の範囲内なら支払いは実行されます。期中の仕訳は通常どおり当座預金の貸方に記録し、当座預金勘定は 70,000 の貸方残高（マイナス残高）になります。", "計算過程": "支払後の当座預金残高 ＝ 380,000 − 450,000 ＝ **−70,000**（貸方残高 70,000）。", "引っかけ": "⚠ 期中から「当座借越」勘定を使うのは旧制度（2勘定制）です。現行では期中は当座預金の貸方残高のまま処理し、決算整理で当座借越勘定（負債）へ振り替えます。期中の仕訳に当座借越が出てきたら、旧形式の教材を疑ってください。", "関連論点": "決算では（借）当座預金 70,000 ／（貸）当座借越 70,000 と振り替えて、貸借対照表に負債として表示します。"}, "answerText": "（借方）買掛金 450,000 ／ （貸方）当座預金 450,000"}, {"num": 11, "chapter": 1, "chapterName": "現金・預金", "topic": "受取商品券", "level": "標準", "text": "商品 ¥12,000 を販売し、代金として他店発行の商品券を受け取った。", "debit": [["受取商品券", 12000]], "credit": [["売上", 12000]], "sections": {"根拠": "他店発行の商品券は、後日その発行店で換金・精算できる債権です。現金そのものではないので、受取商品券勘定で処理します。", "引っかけ": "自店発行の商品券を受け取った場合は話が違います（発行時の負債の取り崩し）。3級で出るのは「他店発行の商品券を受け取る」受取商品券です。発行側の処理は範囲外です。", "関連論点": "後日、発行店から現金で精算されたら（借）現金 ／（貸）受取商品券 と消し込みます。"}, "answerText": "（借方）受取商品券 12,000 ／ （貸方）売上 12,000"}, {"num": 12, "chapter": 1, "chapterName": "現金・預金", "topic": "預金口座間の振替・手数料", "level": "応用", "text": "A銀行の普通預金口座から、B銀行の当座預金口座へ ¥100,000 を振り替えた。なお、振込手数料 ¥440 が普通預金口座から差し引かれた。", "debit": [["当座預金", 100000], ["支払手数料", 440]], "credit": [["普通預金", 100440]], "sections": {"根拠": "振り替えられた 100,000 は当座預金の増加、手数料 440 は支払手数料（費用）です。普通預金からは合計 100,440 が出ていきます。", "計算過程": "普通預金の減少 ＝ 100,000 ＋ 440 ＝ **100,440**。借方合計 100,000 ＋ 440 ＝ 100,440 で貸方と一致します。", "引っかけ": "手数料を当座預金の入金額から差し引いて 99,560 と記録するのは誤りです（本問は手数料が送金元口座から別に引かれる設定）。「いくら届いたか」と「いくら出ていったか」を分けて考えてください。", "関連論点": "複数の預金口座を持つ場合は、このように口座ごとの残高を分けて管理するのが前提です。\n---\n## 第2章　商品売買"}, "answerText": "（借方）当座預金 100,000、支払手数料 440 ／ （貸方）普通預金 100,440"}, {"num": 13, "chapter": 2, "chapterName": "商品売買", "topic": "掛仕入", "level": "基本", "text": "文房具の卸売業者から、商品 ¥260,000 を掛けで仕入れた。", "debit": [["仕入", 260000]], "credit": [["買掛金", 260000]], "sections": {"根拠": "3分法では、商品を仕入れたら仕入勘定（費用）の借方に記録します。代金を後払いにする約束が買掛金（負債）です。", "引っかけ": "仕入れた商品を資産（繰越商品）に記録するのは決算のときだけです。期中の仕入はすべて仕入勘定へ。これが3分法の約束事です。", "関連論点": "代金を支払ったら（借）買掛金 ／（貸）現金・当座預金等 で消し込みます（問30）。"}, "answerText": "（借方）仕入 260,000 ／ （貸方）買掛金 260,000"}, {"num": 14, "chapter": 2, "chapterName": "商品売買", "topic": "掛売上", "level": "基本", "text": "商品 ¥340,000 を掛けで販売した。", "debit": [["売掛金", 340000]], "credit": [["売上", 340000]], "sections": {"根拠": "売上の発生と、後日代金を受け取る権利（売掛金＝資産）の増加を記録します。", "引っかけ": "現金を受け取っていないからといって売上を計上しないのは誤りです。商品を引き渡した時点で売上です。", "関連論点": "回収したら（借）現金・預金 ／（貸）売掛金（問29）。電子記録債権に振り替える場合もあります（問31）。"}, "answerText": "（借方）売掛金 340,000 ／ （貸方）売上 340,000"}, {"num": 15, "chapter": 2, "chapterName": "商品売買", "topic": "現金仕入", "level": "基本", "text": "朝市で野菜 ¥85,000 を仕入れ、代金は現金で支払った。", "debit": [["仕入", 85000]], "credit": [["現金", 85000]], "sections": {"根拠": "問13の貸方が買掛金から現金に変わっただけです。仕入の記録方法は支払方法で変わりません。", "引っかけ": "なし。掛けか現金かで変わるのは相手科目だけ、という型を体に入れてください。", "関連論点": "仕入の一部を現金、残りを掛けにする場合は問27で扱います。"}, "answerText": "（借方）仕入 85,000 ／ （貸方）現金 85,000"}, {"num": 16, "chapter": 2, "chapterName": "商品売買", "topic": "仕入諸掛り・引取運賃", "level": "標準", "text": "食材 ¥480,000 を掛けで仕入れ、引取運賃 ¥6,000 を現金で支払った。", "debit": [["仕入", 486000]], "credit": [["買掛金", 480000], ["現金", 6000]], "sections": {"根拠": "仕入れるときに払った引取運賃は仕入諸掛りとして仕入原価に含めます。商品代金は掛け、運賃は現金払いなので貸方は2行です。", "計算過程": "仕入金額 ＝ 480,000 ＋ 6,000 ＝ **486,000**。", "引っかけ": "引取運賃を「発送費」にするのは誤りです。発送費は売った側が負担する送料の科目。「仕入れるときの運賃＝仕入に含める」「売るときの送料＝発送費」と向きで覚えてください。", "関連論点": "引取運賃を仕入先が立て替えて買掛金に含める場合は、貸方が全額買掛金になります。"}, "answerText": "（借方）仕入 486,000 ／ （貸方）買掛金 480,000、現金 6,000"}, {"num": 17, "chapter": 2, "chapterName": "商品売買", "topic": "発送費を負担する売上", "level": "標準", "text": "商品 ¥300,000 を掛けで販売し、発送運賃 ¥5,000 を現金で支払った。なお、発送運賃は当店の負担である。", "debit": [["売掛金", 300000], ["発送費", 5000]], "credit": [["売上", 300000], ["現金", 5000]], "sections": {"根拠": "売手が負担する送料は発送費（費用）です。売上は商品代金 300,000 のまま計上し、送料で売上を削りません。", "引っかけ": "⚠ 買手負担分を立替金にする処理は3級の範囲外です。3級では「売手負担＝発送費」「買手から受け取る送料は売上に含める（問25）」の2型だけが出ます。", "関連論点": "引取運賃（問16）との対比が頻出です。運賃の向きで科目が決まります。"}, "answerText": "（借方）売掛金 300,000 ／ （貸方）売上 300,000\n（借方）発送費 5,000 ／ （貸方）現金 5,000"}, {"num": 18, "chapter": 2, "chapterName": "商品売買", "topic": "仕入返品", "level": "標準", "text": "掛けで仕入れた商品のうち ¥24,000 分が品違いのため、仕入先へ返品した。", "debit": [["買掛金", 24000]], "credit": [["仕入", 24000]], "sections": {"根拠": "返品は仕入の取り消しです。仕入（費用）を貸方で減らし、支払義務である買掛金も同額減らします。", "引っかけ": "返品と「値引」は別物です。仕入値引・売上値引は2019年改定で3級の範囲から削除されました。今の3級で出るのは返品だけです。", "関連論点": "現金で仕入れた商品を返品して現金が戻る場合は（借）現金 ／（貸）仕入 となります。"}, "answerText": "（借方）買掛金 24,000 ／ （貸方）仕入 24,000"}, {"num": 19, "chapter": 2, "chapterName": "商品売買", "topic": "売上返品", "level": "標準", "text": "掛けで販売した商品のうち ¥18,000 分が品違いのため、得意先から返品された。", "debit": [["売上", 18000]], "credit": [["売掛金", 18000]], "sections": {"根拠": "売上返品は売上の取り消しです。売上を借方で減らし、回収する権利である売掛金も減らします。", "引っかけ": "返品された商品の原価分を仕入に戻す処理は、3分法の期中仕訳では行いません。原価の調整は決算の棚卸で効いてきます。", "関連論点": "現金販売分の返品で現金を返した場合は問20。販売のつど売上原価を計上する方法では原価の戻しも必要になります（問28）。"}, "answerText": "（借方）売上 18,000 ／ （貸方）売掛金 18,000"}, {"num": 20, "chapter": 2, "chapterName": "商品売買", "topic": "売上返品・現金返金", "level": "標準", "text": "現金で販売した商品 ¥9,600 分が不良品のため返品され、代金を現金で返金した。", "debit": [["売上", 9600]], "credit": [["現金", 9600]], "sections": {"根拠": "問19の貸方が売掛金から現金に変わった型です。売上を取り消し、現金を返します。", "引っかけ": "返金額を「雑損」などの費用にしないこと。あくまで売上の取り消しです。", "関連論点": "クレジット販売分の返品は、クレジット売掛金を取り消す形になります。"}, "answerText": "（借方）売上 9,600 ／ （貸方）現金 9,600"}, {"num": 21, "chapter": 2, "chapterName": "商品売買", "topic": "消費税・税抜方式の仕入", "level": "標準", "text": "商品 ¥110,000（消費税10％込み）を掛けで仕入れた。消費税は税抜方式で処理する。", "debit": [["仕入", 100000], ["仮払消費税", 10000]], "credit": [["買掛金", 110000]], "sections": {"根拠": "税抜方式では、仕入は税抜価格 100,000 で計上し、消費税分 10,000 は仮払消費税（資産）として分けます。支払義務は税込総額 110,000 です。", "計算過程": "税抜価格 ＝ 110,000 ÷ 1.1 ＝ **100,000**。消費税 ＝ 110,000 − 100,000 ＝ **10,000**。", "引っかけ": "仕入を税込 110,000 で計上する税込方式は3級の範囲外です。3級の消費税は税抜方式のみ。「仕入・売上は税抜、債権債務は税込」が型です。", "関連論点": "仮払消費税は、売上時の仮受消費税（問22）と決算で相殺し、差額を納付します。"}, "answerText": "（借方）仕入 100,000、仮払消費税 10,000 ／ （貸方）買掛金 110,000"}, {"num": 22, "chapter": 2, "chapterName": "商品売買", "topic": "消費税・税抜方式の売上", "level": "標準", "text": "商品 ¥330,000（消費税10％込み）を掛けで販売した。消費税は税抜方式で処理する。", "debit": [["売掛金", 330000]], "credit": [["売上", 300000], ["仮受消費税", 30000]], "sections": {"根拠": "売上は税抜価格 300,000、消費税分 30,000 は仮受消費税（負債）として分けます。回収する権利は税込総額 330,000 です。", "計算過程": "税抜価格 ＝ 330,000 ÷ 1.1 ＝ **300,000**。消費税 ＝ 330,000 − 300,000 ＝ **30,000**。", "引っかけ": "仮受消費税は収益ではありません。お客さんから預かって国へ納めるお金なので負債です。売上に含めてしまうと売上が水増しされます。", "関連論点": "問21と対の型です。借方・貸方が入れ替わるだけで、考え方は同じです。"}, "answerText": "（借方）売掛金 330,000 ／ （貸方）売上 300,000、仮受消費税 30,000"}, {"num": 23, "chapter": 2, "chapterName": "商品売買", "topic": "販売のつど売上原価を計上する方法", "level": "応用", "text": "商品（原価 ¥140,000）を ¥200,000 で掛け販売した。当店は販売のつど売上原価勘定に振り替える方法を採用しており、商品の在庫は繰越商品勘定で管理している。売上原価勘定と繰越商品勘定を用いて仕訳しなさい。", "debit": [["売掛金", 200000], ["売上原価", 140000]], "credit": [["売上", 200000], ["繰越商品", 140000]], "sections": {"根拠": "2027年度版区分表で2級から移行した論点です。この方法では、販売のたびに「売上の計上」と「原価の計上」をセットで行います。売れた商品の原価 140,000 を繰越商品（在庫）から売上原価（費用）へ振り替えます。", "引っかけ": "⚠ 3分法（問13〜22）との混同が最大の落とし穴です。3分法では期中に原価を計上せず、決算で「しいくり・くりしい」により売上原価を算定します。問題文に「販売のつど」とあれば原価の仕訳が要り、なければ要りません。まず方法の指定を確認してください。", "関連論点": "この方法では在庫（繰越商品）の残高が常に実在庫と一致します。仕入時の処理は問24、返品時の原価の戻しは問28で扱います。"}, "answerText": "（借方）売掛金 200,000 ／ （貸方）売上 200,000\n（借方）売上原価 140,000 ／ （貸方）繰越商品 140,000"}, {"num": 24, "chapter": 2, "chapterName": "商品売買", "topic": "販売のつど売上原価を計上する方法・仕入時", "level": "応用", "text": "商品 ¥160,000 を掛けで仕入れた。当店は販売のつど売上原価勘定に振り替える方法を採用しており、商品の在庫は繰越商品勘定で管理している。繰越商品勘定を用いて仕訳しなさい。", "debit": [["繰越商品", 160000]], "credit": [["買掛金", 160000]], "sections": {"根拠": "この方法では、仕入れた商品はまず在庫（繰越商品＝資産）として記録し、売れた時点で原価へ振り替えます（問23）。仕入勘定は使いません。", "引っかけ": "3分法の癖で「仕入」を借方に書いてしまうのが典型的な誤りです。方法の指定が変われば、仕入時の科目も変わります。", "関連論点": "引取運賃がかかる場合は、3分法と同じく原価に含めて繰越商品に加算します。"}, "answerText": "（借方）繰越商品 160,000 ／ （貸方）買掛金 160,000"}, {"num": 25, "chapter": 2, "chapterName": "商品売買", "topic": "送料を売上に含める請求", "level": "応用", "text": "商品 ¥300,000 を掛けで販売し、発送運賃 ¥5,000 を含めた合計額を得意先に請求した。送料も売上に含めて計上すること。なお、発送運賃 ¥5,000 は運送業者へ現金で支払った。", "debit": [["売掛金", 305000], ["発送費", 5000]], "credit": [["売上", 305000], ["現金", 5000]], "sections": {"根拠": "本問の指示に従い、買手から受け取る送料は売上に含めて計上します。請求総額 305,000 が売上となり、運送業者へ払った 5,000 は発送費です。", "計算過程": "売上 ＝ 商品代金 300,000 ＋ 送料請求分 5,000 ＝ **305,000**。", "引っかけ": "⚠ 本問では送料も売上に含めて計上する指示です。送料請求分を「立替金」や売掛金の内訳として分けないこと。問17（売手負担）との違いは、請求額に送料が含まれるかどうかだけ。どちらも発送費は費用として立ちます。", "関連論点": "「送料は誰の負担か」「請求に含めるか」の2点で仕訳が決まります。問題文の読み取りが勝負です。"}, "answerText": "（借方）売掛金 305,000 ／ （貸方）売上 305,000\n（借方）発送費 5,000 ／ （貸方）現金 5,000"}, {"num": 26, "chapter": 2, "chapterName": "商品売買", "topic": "仕入返品と消費税", "level": "応用", "text": "掛けで仕入れた商品の一部 ¥55,000（消費税10％込み）を返品した。消費税は税抜方式で処理する。", "debit": [["買掛金", 55000]], "credit": [["仕入", 50000], ["仮払消費税", 5000]], "sections": {"根拠": "返品は仕入の取り消し（問18）で、消費税分もあわせて取り消します。仕入時に立てた仮払消費税 5,000 を貸方で減らします。", "計算過程": "税抜価格 ＝ 55,000 ÷ 1.1 ＝ **50,000**。消費税 ＝ 55,000 − 50,000 ＝ **5,000**。", "引っかけ": "返品額 55,000 をそのまま仕入の減少にするのは誤りです。税抜方式では、仕入も仮払消費税も「仕入れたときの内訳どおり」に戻します。", "関連論点": "売上返品と消費税の組み合わせでは、売上と仮受消費税を取り消します。型は左右が逆になるだけです。"}, "answerText": "（借方）買掛金 55,000 ／ （貸方）仕入 50,000、仮払消費税 5,000"}, {"num": 27, "chapter": 2, "chapterName": "商品売買", "topic": "仕入代金の一部現金払い", "level": "標準", "text": "商品 ¥200,000 を仕入れ、代金のうち ¥50,000 は現金で支払い、残額は掛けとした。", "debit": [["仕入", 200000]], "credit": [["現金", 50000], ["買掛金", 150000]], "sections": {"根拠": "仕入は総額 200,000 で計上し、支払方法の内訳を貸方に分けます。", "計算過程": "買掛金 ＝ 200,000 − 50,000 ＝ **150,000**。", "引っかけ": "現金払い分だけを仕入に計上しないこと。仕入の金額は支払方法で変わりません。", "関連論点": "売上代金の一部を現金、残りを掛けにする場合も同じ型です（借方が現金と売掛金に分かれます）。"}, "answerText": "（借方）仕入 200,000 ／ （貸方）現金 50,000、買掛金 150,000"}, {"num": 28, "chapter": 2, "chapterName": "商品売買", "topic": "販売のつど売上原価・売上返品", "level": "応用", "text": "掛けで販売した商品（売価 ¥60,000、原価 ¥42,000）が品違いのため返品された。当店は販売のつど売上原価勘定に振り替える方法を採用しており、商品の在庫は繰越商品勘定で管理している。売上原価勘定と繰越商品勘定を用いて仕訳しなさい。", "debit": [["売上", 60000], ["繰越商品", 42000]], "credit": [["売掛金", 60000], ["売上原価", 42000]], "sections": {"根拠": "返品では、販売時の2本の仕訳（問23）を両方とも取り消します。売上と売掛金を取り消し、あわせて原価を在庫へ戻します。戻ってきた商品は再び在庫になるからです。", "引っかけ": "⚠ 売上の取り消しだけ書いて、原価の戻しを忘れるのがこの方法特有のミスです。「販売時に2本書いたら、返品時も2本戻す」と覚えてください。3分法（問19）では原価の戻しは不要でした。", "関連論点": "仕入返品の場合は、繰越商品を取り消して買掛金を減らします。\n---\n## 第3章　債権・債務"}, "answerText": "（借方）売上 60,000 ／ （貸方）売掛金 60,000\n（借方）繰越商品 42,000 ／ （貸方）売上原価 42,000"}, {"num": 29, "chapter": 3, "chapterName": "債権・債務", "topic": "売掛金の回収", "level": "基本", "text": "得意先に対する売掛金 ¥210,000 を現金で回収した。", "debit": [["現金", 210000]], "credit": [["売掛金", 210000]], "sections": {"根拠": "回収により売掛金（資産）が減り、現金（資産）が増えます。売上は販売時に計上済みなので、ここでは出てきません。", "引っかけ": "回収時に売上を計上する二重計上に注意。売上は「売ったとき」、回収は「債権が現金に変わったとき」です。", "関連論点": "普通預金や当座預金への振込で回収した場合は、借方がその預金科目になります。"}, "answerText": "（借方）現金 210,000 ／ （貸方）売掛金 210,000"}, {"num": 30, "chapter": 3, "chapterName": "債権・債務", "topic": "買掛金の支払い", "level": "基本", "text": "仕入先に対する買掛金 ¥175,000 を当座預金口座から支払った。", "debit": [["買掛金", 175000]], "credit": [["当座預金", 175000]], "sections": {"根拠": "支払義務（買掛金）の消滅と、当座預金（資産）の減少を記録します。", "引っかけ": "支払時に仕入を計上しないこと。仕入は仕入れた時点で計上済みです。問29の裏返しの型です。", "関連論点": "電子記録債務で支払う場合は問32、借越状態での支払いは問10を参照してください。"}, "answerText": "（借方）買掛金 175,000 ／ （貸方）当座預金 175,000"}, {"num": 31, "chapter": 3, "chapterName": "債権・債務", "topic": "電子記録債権の発生", "level": "標準", "text": "得意先に対する売掛金 ¥500,000 について、電子記録債権の発生記録を行った。", "debit": [["電子記録債権", 500000]], "credit": [["売掛金", 500000]], "sections": {"根拠": "売掛金が電子記録債権という別の債権に姿を変えただけです。金額は変わらず、資産同士の振り替えになります。", "引っかけ": "発生記録の時点で売上や受取手数料を計上しないこと。お金はまだ入ってきていません。入金は期日です（問33）。", "関連論点": "2027年度版でも電子記録債権・債務は範囲内です（紙の手形・小切手とは扱いが分かれます）。"}, "answerText": "（借方）電子記録債権 500,000 ／ （貸方）売掛金 500,000"}, {"num": 32, "chapter": 3, "chapterName": "債権・債務", "topic": "電子記録債務の発生", "level": "標準", "text": "仕入先に対する買掛金 ¥380,000 について、電子記録債務の発生記録を行った。", "debit": [["買掛金", 380000]], "credit": [["電子記録債務", 380000]], "sections": {"根拠": "買掛金が電子記録債務に置き換わります。負債同士の振り替えで、支払義務の総額は変わりません。", "引っかけ": "発生記録で仕入をもう一度計上しないこと。問31の裏返しです。", "関連論点": "期日に当座預金から支払われたら（借）電子記録債務 ／（貸）当座預金 と消し込みます。"}, "answerText": "（借方）買掛金 380,000 ／ （貸方）電子記録債務 380,000"}, {"num": 33, "chapter": 3, "chapterName": "債権・債務", "topic": "電子記録債権の期日入金", "level": "標準", "text": "電子記録債権 ¥500,000 の支払期日が到来し、当座預金口座に入金された。", "debit": [["当座預金", 500000]], "credit": [["電子記録債権", 500000]], "sections": {"根拠": "債権が現金同等物（当座預金）に変わります。売掛金の回収（問29）と同じ型で、貸方が電子記録債権になっただけです。", "引っかけ": "入金時に売上を計上しないこと。売上は販売時、債権の振り替えは発生記録時、入金は期日、と3つの時点を分けてください。", "関連論点": "問31→問33の流れが電子記録債権の基本サイクルです。"}, "answerText": "（借方）当座預金 500,000 ／ （貸方）電子記録債権 500,000"}, {"num": 34, "chapter": 3, "chapterName": "債権・債務", "topic": "クレジット販売", "level": "標準", "text": "商品 ¥200,000 をクレジットカードで販売した。信販会社に対する手数料は販売額の3％であり、販売代金は手数料を差し引いた額が後日入金される。", "debit": [["クレジット売掛金", 194000], ["支払手数料", 6000]], "credit": [["売上", 200000]], "sections": {"根拠": "売上は販売価格の総額 200,000 で計上します。手数料 6,000 は販売時点で支払手数料（費用）として立て、信販会社から後日入金される 194,000 がクレジット売掛金です。", "計算過程": "手数料 ＝ 200,000 × 3％ ＝ **6,000**。クレジット売掛金 ＝ 200,000 − 6,000 ＝ **194,000**。", "引っかけ": "⚠ 売上を手数料控除後の 194,000 で計上するのが典型的な誤りです。売上は総額、手数料は別の費用。また、相手が信販会社なので「売掛金」ではなく「クレジット売掛金」です。", "関連論点": "2027年度版ではクレジット売掛金に「キャッシュレス決済を含む」と明記されます。QRコード決済なども同じ型で処理します。"}, "answerText": "（借方）クレジット売掛金 194,000、支払手数料 6,000 ／ （貸方）売上 200,000"}, {"num": 35, "chapter": 3, "chapterName": "債権・債務", "topic": "クレジット売掛金の入金", "level": "応用", "text": "クレジット売掛金 ¥194,000 が信販会社から当座預金口座に入金された。", "debit": [["当座預金", 194000]], "credit": [["クレジット売掛金", 194000]], "sections": {"根拠": "債権の回収です。手数料は販売時点（問34）で計上済みなので、入金時に手数料を引くことはありません。", "引っかけ": "入金額から手数料をもう一度差し引く二重計上に注意。入金額はすでに手数料控除後の金額です。", "関連論点": "問34→問35がクレジット販売の基本サイクルです。手数料を入金時に計上する型の問題もありますが、その場合は問題文に明示されます。"}, "answerText": "（借方）当座預金 194,000 ／ （貸方）クレジット売掛金 194,000"}, {"num": 36, "chapter": 3, "chapterName": "債権・債務", "topic": "貸付金", "level": "標準", "text": "取引先へ現金 ¥600,000 を貸し付けた。返済期限は6か月後である。", "debit": [["貸付金", 600000]], "credit": [["現金", 600000]], "sections": {"根拠": "お金を貸すと、返してもらう権利（貸付金＝資産）が生まれます。費用ではありません。", "引っかけ": "売掛金との区別がポイントです。商品の代金なら売掛金、お金そのものを貸したら貸付金です。", "関連論点": "返済を受けたときは（借）現金 ／（貸）貸付金。利息を受け取ったら受取利息（収益）をあわせて計上します。"}, "answerText": "（借方）貸付金 600,000 ／ （貸方）現金 600,000"}, {"num": 37, "chapter": 3, "chapterName": "債権・債務", "topic": "借入金の返済と利息", "level": "標準", "text": "借入金 ¥1,000,000 を返済し、あわせて利息 ¥15,000 を現金で支払った。", "debit": [["借入金", 1000000], ["支払利息", 15000]], "credit": [["現金", 1015000]], "sections": {"根拠": "元本の返済は借入金（負債）の減少、利息は支払利息（費用）です。現金の支出は合計 1,015,000 です。", "計算過程": "現金支出額 ＝ 1,000,000 ＋ 15,000 ＝ **1,015,000**。", "引っかけ": "利息まで含めて借入金を減らさないこと。借入金が減るのは元本分だけです。", "関連論点": "借り入れたときは（借）現金 ／（貸）借入金。貸付金（問36）と向きが逆のペアです。"}, "answerText": "（借方）借入金 1,000,000、支払利息 15,000 ／ （貸方）現金 1,015,000"}, {"num": 38, "chapter": 3, "chapterName": "債権・債務", "topic": "前払金の支払い", "level": "標準", "text": "商品の仕入れにあたり、手付金として現金 ¥50,000 を仕入先へ支払った。", "debit": [["前払金", 50000]], "credit": [["現金", 50000]], "sections": {"根拠": "商品を受け取る前に払った代金は、商品を受け取る権利として前払金（資産）に記録します。まだ仕入ではありません。", "引っかけ": "手付金を支払った時点で仕入に計上しないこと。仕入になるのは商品を受け取ったときです（問39）。", "関連論点": "得意先から手付金を受け取った場合は前受金（負債）です。向きが逆のペアで覚えてください。"}, "answerText": "（借方）前払金 50,000 ／ （貸方）現金 50,000"}, {"num": 39, "chapter": 3, "chapterName": "債権・債務", "topic": "前払金の充当", "level": "応用", "text": "手付金 ¥50,000 を支払っていた商品 ¥300,000 を受け取り、手付金を充当したうえで残額は掛けとした。", "debit": [["仕入", 300000]], "credit": [["前払金", 50000], ["買掛金", 250000]], "sections": {"根拠": "商品を受け取ったので仕入を総額で計上します。支払い済みの手付金は前払金を取り崩して充当し、残りが買掛金です。", "計算過程": "買掛金 ＝ 300,000 − 50,000 ＝ **250,000**。", "引っかけ": "仕入を残額 250,000 で計上しないこと。仕入は商品の総額、前払金は「支払い済み分の充当」です。問27（一部現金払い）と同じ考え方です。", "関連論点": "問38→問39が前払金の基本サイクルです。"}, "answerText": "（借方）仕入 300,000 ／ （貸方）前払金 50,000、買掛金 250,000"}, {"num": 40, "chapter": 3, "chapterName": "債権・債務", "topic": "仮払金の精算", "level": "応用", "text": "出張にあたり仮払いしていた ¥100,000 について精算報告を受けた。旅費交通費は ¥86,000 で、残額は現金で返却された。", "debit": [["旅費交通費", 86000], ["現金", 14000]], "credit": [["仮払金", 100000]], "sections": {"根拠": "仮払金は「使い道が決まるまでの仮置き」です。精算で実際の費用 86,000 を計上し、使わなかった 14,000 は現金に戻ります。仮払金は全額取り崩します。", "計算過程": "返却額 ＝ 100,000 − 86,000 ＝ **14,000**。", "引っかけ": "⚠ 仮払金の残高を 14,000 残したままにしないこと。精算が終われば仮払金はゼロになります。「仮」の科目は、決着がついたら必ず消すのが原則です（現金過不足も同じです）。", "関連論点": "費用が仮払額を超えた場合は、不足分を現金で追加支払いします（貸方に現金が立ちます）。\n---\n## 第4章　固定資産"}, "answerText": "（借方）旅費交通費 86,000、現金 14,000 ／ （貸方）仮払金 100,000"}, {"num": 41, "chapter": 4, "chapterName": "固定資産", "topic": "取得付随費用・未払金", "level": "基本", "text": "飲食店を営む株式会社は、業務用冷蔵庫を880,000円で購入し、代金は翌月末に支払うことにした。また、搬入・据付費用40,000円を現金で支払った。冷蔵庫の取得に関する仕訳をしなさい。", "debit": [["備品", 920000]], "credit": [["未払金", 880000], ["現金", 40000]], "sections": {"根拠": "固定資産の取得原価には、本体代金だけでなく、使える状態にするまでの搬入・据付費用などの付随費用を含める。したがって備品は880,000＋40,000＝920,000円で計上する。本体代金の後払いは、商品の掛け仕入れではないので買掛金ではなく未払金とする。", "引っかけ": "据付費用を費用（支払手数料など）にしたり、本体代金の後払いを買掛金にしたりしないこと。「買掛金＝商品の掛け代金」「未払金＝商品以外の後払い」と区別する。", "関連論点": "引取運賃・仲介手数料・登記費用なども、取得のために要した付随費用は取得原価に含める。土地の取得付随費用も同じ考え方で、土地は減価償却の対象にならない。"}, "answerText": "（借方）備品 920,000 ／ （貸方）未払金 880,000、現金 40,000"}, {"num": 42, "chapter": 4, "chapterName": "固定資産", "topic": "定額法・残存価額", "level": "基本", "text": "小売業を営む株式会社は、決算（3月31日）にあたり、店舗用建物の減価償却を行う。建物の取得原価は12,000,000円、耐用年数は20年、残存価額は1,200,000円であり、定額法・間接法による。減価償却の仕訳をしなさい。", "debit": [["減価償却費", 540000]], "credit": [["建物減価償却累計額", 540000]], "sections": {"根拠": "定額法は、取得原価から残存価額を差し引いた金額を耐用年数で均等に配分する方法である。間接法では建物勘定を直接減らさず、減価償却累計額（資産の控除項目）を貸方に計上する。", "計算過程": "年間償却額＝（取得原価12,000,000－残存価額1,200,000）÷耐用年数20年＝10,800,000÷20＝540,000円。", "引っかけ": "残存価額を引き忘れて12,000,000÷20＝600,000円としないこと。残存価額がゼロと明示された場合は、取得原価をそのまま耐用年数で割る。", "関連論点": "貸借対照表では建物の取得原価から建物減価償却累計額を差し引いた金額（帳簿価額）が表示される。"}, "answerText": "（借方）減価償却費 540,000 ／ （貸方）建物減価償却累計額 540,000"}, {"num": 43, "chapter": 4, "chapterName": "固定資産", "topic": "定額法・月割計算", "level": "標準", "text": "卸売業を営む株式会社（会計期間は4月1日から翌年3月31日まで）は、当期の7月1日に配送用の車両を3,600,000円で取得し、使用を開始した。決算（3月31日）にあたり、耐用年数6年、残存価額ゼロ、定額法・間接法で減価償却を行う。減価償却の仕訳をしなさい。", "debit": [["減価償却費", 450000]], "credit": [["車両運搬具減価償却累計額", 450000]], "sections": {"根拠": "期中に取得した固定資産の初年度の償却額は、使用した月数に応じて月割計算する。当期の使用期間は7月1日から3月31日までの9か月である。", "計算過程": "年間償却額＝（3,600,000－0）÷6年＝600,000円。当期の償却額＝600,000×9か月／12か月＝450,000円。", "引っかけ": "取得した年度でも1年分をまるごと計上しないこと。月数の数え方も落としやすい。7月取得なら7月から翌年3月までで9か月であり、「12－7＝5か月」のような引き算で数えない。取得月と決算月を含めて指で数えるのが確実である。", "関連論点": "翌期以降は1年分（600,000円）を計上する。売却・除却の年度も、期首から処分時までの月割償却を計上する場合がある（問47参照）。"}, "answerText": "（借方）減価償却費 450,000 ／ （貸方）車両運搬具減価償却累計額 450,000"}, {"num": 44, "chapter": 4, "chapterName": "固定資産", "topic": "定率法・初年度", "level": "基本", "text": "美容室を営む株式会社は、当期首にシャンプー台などの備品を1,000,000円で取得した。決算にあたり、定率法（償却率0.250）・間接法で減価償却を行う。減価償却の仕訳をしなさい。", "debit": [["減価償却費", 250000]], "credit": [["備品減価償却累計額", 250000]], "sections": {"根拠": "定率法は、期首の帳簿価額（未償却残高）に一定の償却率を掛けて償却額を求める方法である。初年度は期首帳簿価額が取得原価そのものなので、取得原価に償却率を掛ける。", "計算過程": "当期の償却額＝期首帳簿価額1,000,000×償却率0.250＝250,000円。期末帳簿価額＝1,000,000－250,000＝750,000円。", "引っかけ": "定率法では残存価額や耐用年数で割る計算はしない。問題文で与えられた償却率を、そのまま期首帳簿価額に掛ける。", "関連論点": "定率法は、帳簿価額が大きい初年度ほど償却額が大きく、年々小さくなっていく。定額法（毎年同額）との違いを押さえる。"}, "answerText": "（借方）減価償却費 250,000 ／ （貸方）備品減価償却累計額 250,000"}, {"num": 45, "chapter": 4, "chapterName": "固定資産", "topic": "定率法・2年目以降", "level": "標準", "text": "書店を営む株式会社は、決算にあたり備品の減価償却を定率法（償却率0.250）・間接法で行う。備品の取得原価は2,000,000円、期首の備品減価償却累計額は500,000円である。減価償却の仕訳をしなさい。", "debit": [["減価償却費", 375000]], "credit": [["備品減価償却累計額", 375000]], "sections": {"根拠": "定率法の償却額は「期首帳簿価額×償却率」で求める。2年目以降は、取得原価ではなく、減価償却累計額を差し引いた期首帳簿価額が計算の基礎になる。", "計算過程": "期首帳簿価額＝取得原価2,000,000－期首減価償却累計額500,000＝1,500,000円。当期の償却額＝1,500,000×0.250＝375,000円。期末帳簿価額＝1,500,000－375,000＝1,125,000円。", "引っかけ": "取得原価2,000,000円に償却率を掛けて500,000円としないこと。それは初年度の計算である。「定率法は、まず期首帳簿価額を出す」が鉄則で、累計額が与えられたら必ず差し引く。", "関連論点": "償却後の備品減価償却累計額は500,000＋375,000＝875,000円になる。取得原価2,000,000－累計額875,000＝1,125,000円と、期末帳簿価額とも一致する。"}, "answerText": "（借方）減価償却費 375,000 ／ （貸方）備品減価償却累計額 375,000"}, {"num": 46, "chapter": 4, "chapterName": "固定資産", "topic": "売却益・未収入金", "level": "標準", "text": "食品卸売業を営む株式会社は、配送用車両（取得原価2,400,000円、車両運搬具減価償却累計額1,800,000円）を750,000円で売却し、代金は翌月末に受け取ることにした。売却の仕訳をしなさい。", "debit": [["未収入金", 750000], ["車両運搬具減価償却累計額", 1800000]], "credit": [["車両運搬具", 2400000], ["固定資産売却益", 150000]], "sections": {"根拠": "固定資産を売却したら、資産勘定（取得原価）と減価償却累計額の両方を取り崩す。売却損益は、売却代金と帳簿価額（取得原価－減価償却累計額）の差額で求める。代金の後受けは、商品の掛け売上ではないので売掛金ではなく未収入金とする。", "計算過程": "帳簿価額＝2,400,000－1,800,000＝600,000円。売却代金750,000円が帳簿価額600,000円を上回るので、固定資産売却益＝750,000－600,000＝150,000円。借方合計750,000＋1,800,000＝2,550,000円、貸方合計2,400,000＋150,000＝2,550,000円で一致する。", "引っかけ": "減価償却累計額の取り崩し忘れが最多のミスである。また、売却損益を「売却代金－取得原価」で計算しないこと。比べる相手は買ったときの値段ではなく、今の帳簿価額である。", "関連論点": "代金を現金で受け取れば借方は現金になる。売却代金が帳簿価額を下回れば、差額は固定資産売却損として借方に計上する（問47参照）。"}, "answerText": "（借方）未収入金 750,000、車両運搬具減価償却累計額 1,800,000 ／ （貸方）車両運搬具 2,400,000、固定資産売却益 150,000"}, {"num": 47, "chapter": 4, "chapterName": "固定資産", "topic": "期中売却・月割償却・売却損", "level": "応用", "text": "衣料品店を営む株式会社（会計期間は4月1日から翌年3月31日まで）は、店舗什器である備品（取得原価1,200,000円、期首の備品減価償却累計額720,000円）を、当期の10月31日に300,000円で売却し、代金は現金で受け取った。この備品は定額法（耐用年数10年、残存価額ゼロ）で償却してきた。当期首から売却日までの減価償却費（月割計算）を計上したうえで売却を処理する場合の、売却時の仕訳をしなさい。", "debit": [["現金", 300000], ["備品減価償却累計額", 720000], ["減価償却費", 70000], ["固定資産売却損", 110000]], "credit": [["備品", 1200000]], "sections": {"根拠": "期中に売却した場合は、まず当期首から売却日まで使用した期間分の減価償却費を計上し、帳簿価額を売却時点の金額に直してから売却損益を求める。本問はその償却と売却を1本の仕訳で表す形である。当期分の償却費は減価償却費として借方に置き、取り崩す減価償却累計額は期首残高の720,000円のままである点に注意する。", "計算過程": "年間償却額＝（1,200,000－0）÷10年＝120,000円。当期首（4月1日）から売却日（10月31日）までは7か月なので、当期の償却費＝120,000×7か月／12か月＝70,000円。売却時点の帳簿価額＝1,200,000－（720,000＋70,000）＝410,000円。売却代金300,000円が帳簿価額410,000円を下回るので、固定資産売却損＝410,000－300,000＝110,000円。借方合計300,000＋720,000＋70,000＋110,000＝1,200,000円で、貸方の備品と一致する。", "引っかけ": "落とし所は3つある。1つ目は月割償却そのものの計上忘れ。2つ目は月数の数え間違いで、4月から10月までは7か月である。3つ目は、減価償却累計額を720,000＋70,000＝790,000円で取り崩し、さらに減価償却費70,000円も計上して二重に数えること。1本の仕訳では「累計額は期首残高を取り崩し、当期分は減価償却費で示す」と分ける。先に（借）減価償却費70,000／（貸）備品減価償却累計額70,000と償却を計上してから売却仕訳を切る2本立てでも、最終的な損益は同じになる。", "関連論点": "除却・廃棄の年度も同じ考え方で、処分時までの月割償却を計上してから帳簿価額を除却損などに振り替える場合がある。問題文に月割償却の指示があるかどうかを必ず確認すること。"}, "answerText": "（借方）現金 300,000、備品減価償却累計額 720,000、減価償却費 70,000、固定資産売却損 110,000 ／ （貸方）備品 1,200,000"}, {"num": 48, "chapter": 4, "chapterName": "固定資産", "topic": "除却", "level": "標準", "text": "旅館を営む株式会社は、老朽化した客室用エアコン（備品、取得原価600,000円、備品減価償却累計額540,000円）を除却した。処分価値はない。除却の仕訳をしなさい。なお、除却による損失は固定資産除却損勘定で処理すること。", "debit": [["備品減価償却累計額", 540000], ["固定資産除却損", 60000]], "credit": [["備品", 600000]], "sections": {"根拠": "除却とは、固定資産を今後使用しないものとして帳簿から取り除く処理である。売却と違って代金を受け取らないので、帳簿価額の全額が損失（固定資産除却損）になる。資産勘定と減価償却累計額の両方を取り崩す点は売却と同じである。", "計算過程": "帳簿価額＝取得原価600,000－減価償却累計額540,000＝60,000円。処分価値がないため、この60,000円全額を固定資産除却損とする。借方合計540,000＋60,000＝600,000円で、貸方の備品と一致する。", "引っかけ": "売却ではないので現金や未収入金は出てこない。「代金を受け取る＝売却」「受け取らずに取り除く＝除却」と切り分ける。減価償却累計額の取り崩し忘れにも注意する。", "関連論点": "除却した資産に処分価値（スクラップとしての価値など）がある場合は、その金額を貯蔵品などの資産に振り替え、帳簿価額との差額だけを除却損とする処理もある。"}, "answerText": "（借方）備品減価償却累計額 540,000、固定資産除却損 60,000 ／ （貸方）備品 600,000"}, {"num": 49, "chapter": 4, "chapterName": "固定資産", "topic": "廃棄・廃棄費用", "level": "応用", "text": "飲食店を営む株式会社は、使用を終えた厨房機器（備品、取得原価900,000円、備品減価償却累計額810,000円）を廃棄し、廃棄処分費用50,000円を現金で支払った。廃棄の仕訳をしなさい。なお、廃棄による損失は固定資産除却損勘定で処理すること。", "debit": [["備品減価償却累計額", 810000], ["固定資産除却損", 140000]], "credit": [["備品", 900000], ["現金", 50000]], "sections": {"根拠": "廃棄は除却の一種で、資産勘定と減価償却累計額を取り崩し、帳簿価額を損失とする。さらに、廃棄処分費用は資産を取り除くために要した支出なので、帳簿価額とあわせて固定資産除却損に含める。", "計算過程": "帳簿価額＝取得原価900,000－減価償却累計額810,000＝90,000円。固定資産除却損＝帳簿価額90,000＋廃棄処分費用50,000＝140,000円。借方合計810,000＋140,000＝950,000円、貸方合計900,000＋50,000＝950,000円で一致する。", "引っかけ": "廃棄処分費用を支払手数料や雑費などの別科目に分けたり、除却損に含め忘れて帳簿価額90,000円だけにしたりしないこと。逆に、廃棄費用を備品の取得原価に足すのも誤りである。資産はもう無くなるのだから、費用は損失側に寄せる。", "関連論点": "問48の除却（処分費用なし）との違いは、廃棄費用50,000円の分だけ除却損が大きくなる点だけである。売却で代金を受け取る場合（問46・問47）と並べて、「受け取る・何もない・払う」の3パターンで整理すると混同が減る。"}, "answerText": "（借方）備品減価償却累計額 810,000、固定資産除却損 140,000 ／ （貸方）備品 900,000、現金 50,000"}, {"num": 50, "chapter": 4, "chapterName": "固定資産", "topic": "取得・消費税（税抜方式）・付随費用", "level": "応用", "text": "クリーニング店を営む株式会社は、業務用洗濯機を購入した。本体代金は消費税込みで1,650,000円、搬入・据付費用は消費税込みで110,000円であり、合計額を普通預金口座から支払った。消費税率は10％とし、税抜方式で処理する。取得の仕訳をしなさい。", "debit": [["備品", 1600000], ["仮払消費税", 160000]], "credit": [["普通預金", 1760000]], "sections": {"根拠": "税抜方式では、消費税分は資産の取得原価に含めず、仮払消費税として分ける。取得原価に入るのは、本体の税抜金額と、付随費用（搬入・据付費用）の税抜金額である。付随費用を取得原価に含める考え方は問41と同じで、そこに消費税の切り分けが重なる。", "計算過程": "本体の税抜金額＝1,650,000÷1.1＝1,500,000円、本体の消費税＝1,650,000－1,500,000＝150,000円。据付費用の税抜金額＝110,000÷1.1＝100,000円、据付費用の消費税＝110,000－100,000＝10,000円。備品の取得原価＝1,500,000＋100,000＝1,600,000円。仮払消費税＝150,000＋10,000＝160,000円。支払額＝1,650,000＋110,000＝1,760,000円。借方合計1,600,000＋160,000＝1,760,000円で、貸方と一致する。", "引っかけ": "税込金額1,650,000円をそのまま備品に計上しないこと。また、税込金額に10％を掛けて消費税を出す（1,650,000×10％＝165,000円）のも誤りで、税込金額から消費税を抜くときは1.1で割る。据付費用の消費税10,000円を仮払消費税に入れ忘れるミスも多い。", "関連論点": "取得原価1,600,000円が、その後の減価償却の計算基礎になる。仮払消費税は決算で仮受消費税と相殺され、差額が未払消費税などになる。消費税は税抜方式のみが3級の範囲である。\n## 第5章　給与・税金"}, "answerText": "（借方）備品 1,600,000、仮払消費税 160,000 ／ （貸方）普通預金 1,760,000"}, {"num": 51, "chapter": 5, "chapterName": "給与・税金", "topic": "給与総額・源泉所得税・社会保険料の天引き", "level": "基本", "text": "飲食店を営む株式会社は、従業員への給料総額1,250,000円を支払うにあたり、源泉所得税38,500円と社会保険料の従業員負担分176,000円を差し引き、残額を従業員の預金口座へ普通預金から振り込んだ。", "debit": [["給料", 1250000]], "credit": [["預り金", 214500], ["普通預金", 1035500]], "sections": {"根拠": "給料は手取り額ではなく、天引き前の総額1,250,000円を費用に計上する。源泉所得税と社会保険料の従業員負担分は、会社が従業員に代わって後日納付するお金なので、支払時点では預り金（負債）に置く。", "計算過程": "預り金＝38,500＋176,000＝214,500円。振込額＝1,250,000－214,500＝1,035,500円。貸方合計＝214,500＋1,035,500＝1,250,000円で、借方の給料と一致する。", "引っかけ": "給料を手取り額1,035,500円で計上しないこと。また、源泉所得税は会社の税金ではない。従業員本人の所得税を会社が預かっているだけなので、租税公課や法人税等にはならない。", "関連論点": "預り金は、源泉所得税・社会保険料を納付したときに取り崩す（問53）。社会保険料の会社負担分は天引き分に含めず、法定福利費として別に処理する（問52）。"}, "answerText": "（借方）給料 1,250,000 ／ （貸方）預り金 214,500、普通預金 1,035,500"}, {"num": 52, "chapter": 5, "chapterName": "給与・税金", "topic": "社会保険料の会社負担・法定福利費", "level": "基本", "text": "衣料品小売業の株式会社は、従業員の社会保険料のうち会社負担分142,000円を計上した。従業員負担分とあわせて後日納付するため、預り金勘定で処理すること。納付は翌月に行う。", "debit": [["法定福利費", 142000]], "credit": [["預り金", 142000]], "sections": {"根拠": "社会保険料の会社負担分は会社の費用であり、法定福利費で処理する。まだ納付していないので、相手科目は預り金（負債）とする。", "引っかけ": "会社負担分を給料に含めたり、従業員から天引きした預り金と混同したりしないこと。天引き分は従業員のお金、会社負担分は会社の費用で、性質が違う。", "関連論点": "納付時に初めて法定福利費を計上する処理もある。その場合は給与支払時に会社負担分を預り金へ入れない。どちらか一方で処理し、二重に費用計上しないことが大切である。"}, "answerText": "（借方）法定福利費 142,000 ／ （貸方）預り金 142,000"}, {"num": 53, "chapter": 5, "chapterName": "給与・税金", "topic": "預り金の納付・法定福利費", "level": "標準", "text": "印刷業の株式会社は、前月分の源泉所得税46,200円と社会保険料（従業員負担分158,000円、会社負担分158,000円）を普通預金から納付した。なお、源泉所得税と社会保険料の従業員負担分は給与支払時に預り金へ計上済みであるが、会社負担分は未計上である。", "debit": [["預り金", 204200], ["法定福利費", 158000]], "credit": [["普通預金", 362200]], "sections": {"根拠": "預り金に計上済みの源泉所得税と従業員負担分は、納付によって預り金を取り崩す。未計上の会社負担分は、納付時に法定福利費（費用）として計上する。", "計算過程": "預り金の取崩額＝46,200＋158,000＝204,200円。納付総額＝46,200＋158,000＋158,000＝362,200円。借方合計＝204,200＋158,000＝362,200円で、貸方の普通預金と一致する。", "引っかけ": "納付総額362,200円をすべて預り金の取崩しにしないこと。会社負担分が計上済みかどうかで仕訳が変わる。問52のように会社負担分を預り金へ計上済みなら、納付時は預り金362,200円を取り崩すだけになる。", "関連論点": "源泉所得税の納付では法定福利費は生じない。費用になるのは社会保険料の会社負担分だけである。"}, "answerText": "（借方）預り金 204,200、法定福利費 158,000 ／ （貸方）普通預金 362,200"}, {"num": 54, "chapter": 5, "chapterName": "給与・税金", "topic": "法人税等の中間納付", "level": "基本", "text": "食品卸売業の株式会社は、法人税等の中間申告により315,000円を普通預金から納付した。", "debit": [["仮払法人税等", 315000]], "credit": [["普通預金", 315000]], "sections": {"根拠": "中間納付は、決算で確定する1年分の法人税等の前払いである。確定額がまだ分からないため、費用の法人税等ではなく、仮払法人税等（資産）で処理する。", "引っかけ": "中間納付の時点で法人税等（費用）にしないこと。費用に計上するのは決算で確定額が判明したときである。", "関連論点": "決算では仮払法人税等を取り崩し、確定額との差額を追加納付（未払法人税等）または還付（未収還付法人税等）として処理する（問55・問56）。"}, "answerText": "（借方）仮払法人税等 315,000 ／ （貸方）普通預金 315,000"}, {"num": 55, "chapter": 5, "chapterName": "給与・税金", "topic": "法人税等の確定・追加納付額の算定", "level": "標準", "text": "情報サービス業の株式会社は決算にあたり、当期の法人税等の確定額が684,000円と算定された。なお、期中に中間納付した280,000円が仮払法人税等に計上されている。", "debit": [["法人税等", 684000]], "credit": [["仮払法人税等", 280000], ["未払法人税等", 404000]], "sections": {"根拠": "決算では、確定額684,000円の全額を法人税等（費用）に計上する。中間納付分は仮払法人税等を取り崩して充て、不足分は後日追加納付する義務として未払法人税等（負債）に計上する。", "計算過程": "追加納付額＝確定額684,000－中間納付額280,000＝404,000円。貸方合計＝280,000＋404,000＝684,000円で、借方の法人税等と一致する。", "引っかけ": "法人税等を追加納付額404,000円だけで計上しないこと。費用は確定額の全額であり、中間納付分も含まれる。", "関連論点": "追加納付時には、（借方）未払法人税等 404,000 ／ （貸方）普通預金 404,000 とし、未払法人税等を取り崩す。納付時に改めて法人税等を計上しない。"}, "answerText": "（借方）法人税等 684,000 ／ （貸方）仮払法人税等 280,000、未払法人税等 404,000"}, {"num": 56, "chapter": 5, "chapterName": "給与・税金", "topic": "法人税等の確定・還付額の算定", "level": "応用", "text": "建設資材販売業の株式会社は決算にあたり、当期の法人税等の確定額が196,000円と算定された。なお、期中に中間納付した260,000円が仮払法人税等に計上されており、納め過ぎた分は還付される。還付額は未収還付法人税等勘定で処理すること。", "debit": [["法人税等", 196000], ["未収還付法人税等", 64000]], "credit": [["仮払法人税等", 260000]], "sections": {"根拠": "法人税等として費用に計上するのは確定額196,000円である。中間納付額のうち確定額を超えた分は、後日返ってくるお金なので未収還付法人税等（資産）に計上し、仮払法人税等は全額取り崩す。", "計算過程": "還付額＝中間納付額260,000－確定額196,000＝64,000円。借方合計＝196,000＋64,000＝260,000円で、貸方の仮払法人税等と一致する。", "引っかけ": "還付額64,000円を収益（雑収入など）にしないこと。もともと自分の納め過ぎたお金が戻るだけであり、決算時点で未収還付法人税等に立てておく。未払法人税等を使うのは確定額が中間納付額を上回る場合（問55）である。", "関連論点": "還付金が普通預金に入金されたときは、（借方）普通預金 64,000 ／ （貸方）未収還付法人税等 64,000 とし、未収分を取り崩す。"}, "answerText": "（借方）法人税等 196,000、未収還付法人税等 64,000 ／ （貸方）仮払法人税等 260,000"}, {"num": 57, "chapter": 5, "chapterName": "給与・税金", "topic": "消費税・税抜方式による仕入", "level": "基本", "text": "家具小売業の株式会社は、商品を税抜価格640,000円で掛けで仕入れた。消費税率は10％であり、消費税額は64,000円である。消費税は税抜方式で処理すること。", "debit": [["仕入", 640000], ["仮払消費税", 64000]], "credit": [["買掛金", 704000]], "sections": {"根拠": "税抜方式では、仕入は税抜価格で計上し、仕入時に支払う消費税は仮払消費税（資産）として分けて記録する。仕入先への支払義務は税込総額なので、買掛金は704,000円になる。", "計算過程": "消費税額＝640,000×10％＝64,000円。買掛金＝640,000＋64,000＝704,000円。借方合計＝640,000＋64,000＝704,000円で、貸方と一致する。", "引っかけ": "仕入を税込価格704,000円で計上しないこと。税抜方式では、消費税分は仕入原価に含めず仮払消費税に分ける。", "関連論点": "仮払消費税は、決算・申告時に仮受消費税と相殺され、差額が納付額または還付額になる（問59）。"}, "answerText": "（借方）仕入 640,000、仮払消費税 64,000 ／ （貸方）買掛金 704,000"}, {"num": 58, "chapter": 5, "chapterName": "給与・税金", "topic": "消費税・税抜方式による売上", "level": "基本", "text": "電器店を営む株式会社は、商品を税抜価格980,000円で掛けで販売した。消費税率は10％であり、消費税額は98,000円である。消費税は税抜方式で処理すること。", "debit": [["売掛金", 1078000]], "credit": [["売上", 980000], ["仮受消費税", 98000]], "sections": {"根拠": "税抜方式では、売上は税抜価格で計上し、販売時に預かる消費税は仮受消費税（負債）として分けて記録する。得意先への請求額は税込総額なので、売掛金は1,078,000円になる。", "計算過程": "消費税額＝980,000×10％＝98,000円。売掛金＝980,000＋98,000＝1,078,000円。貸方合計＝980,000＋98,000＝1,078,000円で、借方と一致する。", "引っかけ": "売上を税込価格1,078,000円で計上しないこと。預かった消費税は会社の収益ではなく、後日納付するお金である。", "関連論点": "仕入時の仮払消費税（問57）と売上時の仮受消費税は対になる。納付額は仮受消費税から仮払消費税を差し引いて求める。"}, "answerText": "（借方）売掛金 1,078,000 ／ （貸方）売上 980,000、仮受消費税 98,000"}, {"num": 59, "chapter": 5, "chapterName": "給与・税金", "topic": "消費税の確定・納付", "level": "標準", "text": "雑貨卸売業の株式会社は、消費税の確定申告にあたり、仮受消費税の残高486,000円と仮払消費税の残高312,000円を相殺し、差額を普通預金から納付した。", "debit": [["仮受消費税", 486000]], "credit": [["仮払消費税", 312000], ["普通預金", 174000]], "sections": {"根拠": "仮受消費税と仮払消費税はいずれも仮の勘定であり、申告時に相殺して残高をゼロにする。仮受消費税が仮払消費税を上回る差額が、実際に納付する消費税額である。", "計算過程": "納付額＝仮受消費税486,000－仮払消費税312,000＝174,000円。貸方合計＝312,000＋174,000＝486,000円で、借方の仮受消費税と一致する。", "引っかけ": "納付額174,000円を租税公課（費用）にしないこと。消費税は税抜方式では費用にならず、仮受・仮払の相殺で処理する。", "関連論点": "仮払消費税が仮受消費税を上回る場合は差額が還付され、未収還付消費税等（資産）に計上して入金時に取り崩す。向きが逆になるだけで、相殺の考え方は同じである。"}, "answerText": "（借方）仮受消費税 486,000 ／ （貸方）仮払消費税 312,000、普通預金 174,000"}, {"num": 60, "chapter": 5, "chapterName": "給与・税金", "topic": "固定資産税・租税公課", "level": "基本", "text": "運送業の株式会社は、倉庫の土地・建物に対する固定資産税218,400円の納税通知書を受け取り、普通預金から納付した。", "debit": [["租税公課", 218400]], "credit": [["普通預金", 218400]], "sections": {"根拠": "固定資産税は、会社の事業活動に伴って負担する税金であり、租税公課（費用）で処理する。", "引っかけ": "法人税等や消費税と混同しないこと。法人税等は法人税等勘定、消費税は仮払消費税・仮受消費税で処理し、租税公課には含めない。", "関連論点": "自動車税や印紙税なども租税公課で処理する。従業員から預かった源泉所得税は会社の税金ではないため、租税公課にはならない（問51）。\n## 第6章　資本・決算整理"}, "answerText": "（借方）租税公課 218,400 ／ （貸方）普通預金 218,400"}, {"num": 61, "chapter": 6, "chapterName": "資本・決算整理", "topic": "株式会社の設立", "level": "基本", "text": "学習塾を運営する株式会社を設立し、株式120株を1株につき50,000円で発行した。払込金は全額、普通預金口座に入金された。なお、払込金の全額を資本金とする。", "debit": [["普通預金", 6000000]], "credit": [["資本金", 6000000]], "sections": {"根拠": "株式の発行による払込金は会社の元手であり、資本金（純資産）の増加として貸方に計上します。入金先が普通預金口座なので、借方は普通預金です。", "計算過程": "資本金 ＝ 50,000 × 120株 ＝ 6,000,000。", "引っかけ": "払込金を売上や受取手数料などの収益にしないこと。株主からの出資は、商品を売って得たお金ではありません。", "関連論点": "払込金のうち資本金に組み入れない部分を資本準備金とする処理は2級の範囲です。3級では、問題文の指示どおり全額を資本金とします。"}, "answerText": "（借方）普通預金 6,000,000 ／ （貸方）資本金 6,000,000"}, {"num": 62, "chapter": 6, "chapterName": "資本・決算整理", "topic": "増資", "level": "標準", "text": "雑貨の小売業を営む株式会社が、事業拡大のため新株200株を1株につき35,000円で発行し、払込金は全額、当座預金口座に入金された。なお、払込金の全額を資本金とする。", "debit": [["当座預金", 7000000]], "credit": [["資本金", 7000000]], "sections": {"根拠": "増資は設立時と同じく、払込金が資本金の増加になります。すでに営業している会社でも、仕訳の形は変わりません。", "計算過程": "資本金の増加額 ＝ 35,000 × 200株 ＝ 7,000,000。", "引っかけ": "「増資＝借入金が増える」と混同しないこと。株主は返済を求める債権者ではないので、負債ではなく資本金です。", "関連論点": "設立（問61）と増資は、入金先の預金科目が変わるだけで処理は同じです。入金先が現金・普通預金・当座預金のどれかを問題文で確認してください。"}, "answerText": "（借方）当座預金 7,000,000 ／ （貸方）資本金 7,000,000"}, {"num": 63, "chapter": 6, "chapterName": "資本・決算整理", "topic": "剰余金の配当", "level": "標準", "text": "食品卸売業を営む株式会社の株主総会で、繰越利益剰余金から株主配当金800,000円を支払うことと、あわせて利益準備金80,000円を積み立てることが決議された。配当金は後日支払う。", "debit": [["繰越利益剰余金", 880000]], "credit": [["未払配当金", 800000], ["利益準備金", 80000]], "sections": {"根拠": "配当の原資は繰越利益剰余金です。決議の時点で繰越利益剰余金を取り崩し、後日支払う配当金は未払配当金（負債）、積み立てる分は利益準備金（純資産）に振り替えます。", "計算過程": "繰越利益剰余金の取崩額 ＝ 配当金800,000 ＋ 利益準備金80,000 ＝ 880,000。", "引っかけ": "利益準備金の積立額を自分で計算しようとしないこと。3級では積立額が問題文で示されるので、その金額をそのまま使います。また、配当金を費用（支払配当金など）にしないこと。配当は利益の分配であって費用ではありません。", "関連論点": "後日、配当金を普通預金から支払ったときは、（借方）未払配当金 800,000 ／ （貸方）普通預金 800,000 と消し込みます。"}, "answerText": "（借方）繰越利益剰余金 880,000 ／ （貸方）未払配当金 800,000、利益準備金 80,000"}, {"num": 64, "chapter": 6, "chapterName": "資本・決算整理", "topic": "売上原価の算定（期首・期末商品の振替）", "level": "応用", "text": "書店を営む株式会社の決算にあたり、期首商品棚卸高は420,000円、当期の仕入高（仕入勘定の残高）は3,850,000円、期末商品棚卸高は510,000円であった。売上原価を算定するための決算整理仕訳をしなさい。\n※2本分の仕訳をまとめて入力してください。", "debit": [["仕入", 420000], ["繰越商品", 510000]], "credit": [["繰越商品", 420000], ["仕入", 510000]], "sections": {"根拠": "3分法では、仕入勘定で売上原価を計算します。期首商品は当期に売れた可能性があるので仕入へ入れ（1行目）、期末商品はまだ売れていないので仕入から抜いて繰越商品（資産）として残します（2行目）。「期首は仕入へ、期末は仕入から」の2本セットです。", "計算過程": "売上原価 ＝ 期首商品420,000 ＋ 当期仕入3,850,000 − 期末商品510,000 ＝ 3,760,000。整理後の仕入勘定残高は 3,850,000 ＋ 420,000 − 510,000 ＝ 3,760,000 で、売上原価と一致します。", "引っかけ": "2本の仕訳の向きを逆にするのが定番のミスです。期首商品を仕入の貸方に入れてしまうと、売上原価が期首分だけ二重に差し引かれます。「しいくり・くりしい」の語呂で、期首は（借）仕入／（貸）繰越商品、期末はその逆と固定してください。", "関連論点": "期末商品510,000円は貸借対照表に繰越商品として計上され、翌期の期首商品になります。精算表では、仕入の行に修正借方420,000・修正貸方510,000が入ります。"}, "answerText": "（借方）仕入 420,000 ／ （貸方）繰越商品 420,000\n（借方）繰越商品 510,000 ／ （貸方）仕入 510,000"}, {"num": 65, "chapter": 6, "chapterName": "資本・決算整理", "topic": "貸倒引当金の設定（差額補充法）", "level": "標準", "text": "電子部品の卸売業を営む株式会社の決算にあたり、売掛金残高1,200,000円と電子記録債権残高800,000円の合計額に対して2％の貸倒引当金を設定する。差額補充法によること。なお、貸倒引当金の残高は25,000円である。", "debit": [["貸倒引当金繰入", 15000]], "credit": [["貸倒引当金", 15000]], "sections": {"根拠": "貸倒れの見積り対象は、売掛金だけでなく電子記録債権も含めた営業債権全体です。差額補充法では、目標額と既存残高の差額だけを繰り入れます。", "計算過程": "対象債権 ＝ 売掛金1,200,000 ＋ 電子記録債権800,000 ＝ 2,000,000。目標額 ＝ 2,000,000 × 2％ ＝ 40,000。繰入額 ＝ 目標額40,000 − 既存残高25,000 ＝ 15,000。設定後の貸倒引当金残高は 25,000 ＋ 15,000 ＝ 40,000 で目標額に一致します。", "引っかけ": "目標額40,000円をそのまま繰入額にするミスと、電子記録債権を対象から外すミスが重なりやすい問題です。「対象債権を合計する」「目標額から既存残高を引く」の2手順を省略しないこと。", "関連論点": "クレジット売掛金も貸倒見積りの対象に含まれます。対象になる債権の種類は問題文の残高一覧から漏らさず拾ってください。"}, "answerText": "（借方）貸倒引当金繰入 15,000 ／ （貸方）貸倒引当金 15,000"}, {"num": 66, "chapter": 6, "chapterName": "資本・決算整理", "topic": "貸倒引当金の戻入れ（差額補充法）", "level": "応用", "text": "清掃サービス業を営む株式会社の決算にあたり、売掛金残高900,000円に対して2％の貸倒引当金を設定する。差額補充法によること。なお、貸倒引当金の残高は30,000円である。", "debit": [["貸倒引当金", 12000]], "credit": [["貸倒引当金戻入", 12000]], "sections": {"根拠": "目標額が既存残高を下回る場合は、余った分を取り崩して貸倒引当金戻入（収益）に計上します。繰入れと向きが逆になるだけで、差額補充法の考え方は同じです。", "計算過程": "目標額 ＝ 900,000 × 2％ ＝ 18,000。既存残高30,000が目標額18,000を上回るので、戻入額 ＝ 30,000 − 18,000 ＝ 12,000。整理後の貸倒引当金残高は 30,000 − 12,000 ＝ 18,000 で目標額に一致します。", "引っかけ": "差額がマイナスになったときに、貸倒引当金繰入を貸方に書いて済ませないこと。取り崩し分は貸倒引当金戻入という収益の科目で処理します。", "関連論点": "問65（繰入れ）と本問（戻入れ）は対になっています。まず目標額を出し、既存残高と比べて「足りないのか、余っているのか」を判定してから仕訳の向きを決めてください。"}, "answerText": "（借方）貸倒引当金 12,000 ／ （貸方）貸倒引当金戻入 12,000"}, {"num": 67, "chapter": 6, "chapterName": "資本・決算整理", "topic": "減価償却（定額法）", "level": "基本", "text": "運送業を営む株式会社が所有する配送用トラック（取得原価3,600,000円、残存価額ゼロ、耐用年数6年）について、定額法・間接法により当期の減価償却を行う。", "debit": [["減価償却費", 600000]], "credit": [["車両運搬具減価償却累計額", 600000]], "sections": {"根拠": "定額法の年償却額は「（取得原価 − 残存価額）÷ 耐用年数」です。間接法では、資産の勘定を直接減らさず、減価償却累計額を貸方に積み上げます。", "計算過程": "年償却額 ＝（3,600,000 − 0）÷ 6年 ＝ 600,000。", "引っかけ": "貸方を車両運搬具（資産の直接控除）にする直接法は3級の処理ではありません。3級は間接法で、貸方は必ず減価償却累計額です。", "関連論点": "減価償却累計額は貸借対照表で資産の取得原価から差し引いて表示され、簿価＝取得原価−累計額となります。"}, "answerText": "（借方）減価償却費 600,000 ／ （貸方）車両運搬具減価償却累計額 600,000"}, {"num": 68, "chapter": 6, "chapterName": "資本・決算整理", "topic": "減価償却（定額法・月割計算）", "level": "標準", "text": "美容室を営む株式会社は、当期の7月1日に美容機器（備品、取得原価960,000円、残存価額96,000円、耐用年数8年）を取得して使用を開始した。決算日は3月31日である。定額法・間接法により当期の減価償却を行う。", "debit": [["減価償却費", 81000]], "credit": [["備品減価償却累計額", 81000]], "sections": {"根拠": "期中に取得した固定資産は、使用した月数分だけ月割計算で償却します。7月1日から3月31日までは9か月です。", "計算過程": "年償却額 ＝（960,000 − 96,000）÷ 8年 ＝ 864,000 ÷ 8 ＝ 108,000。当期の償却額 ＝ 108,000 × 9か月／12か月 ＝ 81,000。", "引っかけ": "残存価額96,000円の差し引き忘れと、月数の数え間違いが二大ミスです。取得月（7月）を含めて数えること。7・8・9・10・11・12・1・2・3月の9か月です。", "関連論点": "翌期以降は1年分の108,000円を計上します。月割が必要なのは取得した期（と売却・除却した期）だけです。"}, "answerText": "（借方）減価償却費 81,000 ／ （貸方）備品減価償却累計額 81,000"}, {"num": 69, "chapter": 6, "chapterName": "資本・決算整理", "topic": "減価償却（定率法）", "level": "標準", "text": "印刷業を営む株式会社が所有する印刷機械（取得原価2,000,000円、減価償却累計額800,000円）について、償却率0.25の定率法・間接法により当期の減価償却を行う。", "debit": [["減価償却費", 300000]], "credit": [["機械装置減価償却累計額", 300000]], "sections": {"根拠": "定率法は、取得原価ではなく未償却残高（簿価）に償却率を掛けます。使うほど償却額が減っていく方法です。", "計算過程": "未償却残高 ＝ 取得原価2,000,000 − 減価償却累計額800,000 ＝ 1,200,000。当期の償却額 ＝ 1,200,000 × 0.25 ＝ 300,000。整理後の累計額は 800,000 ＋ 300,000 ＝ 1,100,000、簿価は 2,000,000 − 1,100,000 ＝ 900,000 となります。", "引っかけ": "取得原価2,000,000円に償却率を掛けて500,000円とするのが典型的な誤りです。定率法の計算の土台は、あくまで期首の未償却残高です。", "関連論点": "定率法は2027年度版区分表で3級に移行した論点です。3級では償却率が問題文で与えられ、未償却残高に掛ける基本計算までが範囲です。"}, "answerText": "（借方）減価償却費 300,000 ／ （貸方）機械装置減価償却累計額 300,000"}, {"num": 70, "chapter": 6, "chapterName": "資本・決算整理", "topic": "貯蔵品への振替（期首・期末）", "level": "標準", "text": "旅行代理店を営む株式会社では、消耗品を購入時に消耗品費で処理している。期首の貯蔵品15,000円は当期中にすべて使用した。また、期末に未使用の消耗品が11,000円あった。なお、消耗品費勘定の残高は68,000円である。決算整理仕訳をしなさい。\n※2本分の仕訳をまとめて入力してください。", "debit": [["消耗品費", 15000], ["貯蔵品", 11000]], "credit": [["貯蔵品", 15000], ["消耗品費", 11000]], "sections": {"根拠": "期首の貯蔵品（前期の未使用分）は当期に使ったので消耗品費へ振り替え（1行目）、期末の未使用分は当期の費用ではないので貯蔵品（資産）へ振り替えます（2行目）。売上原価の期首・期末と同じ2本セットの発想です。", "計算過程": "当期の消耗品費 ＝ 購入分68,000 ＋ 期首貯蔵品の使用分15,000 − 期末未使用分11,000 ＝ 72,000。期末の貯蔵品残高は11,000となります。", "引っかけ": "期末分の振替（2行目）だけ書いて、期首分の振替（1行目）を落とすミスが頻出です。期首貯蔵品の残高が問題文にあるときは、必ず1行目も必要です。", "関連論点": "郵便切手の未使用分（通信費から）や収入印紙の未使用分（租税公課から）も、同じく貯蔵品へ振り替えます。購入時に消耗品勘定で資産計上する型は3級の範囲外です。"}, "answerText": "（借方）消耗品費 15,000 ／ （貸方）貯蔵品 15,000\n（借方）貯蔵品 11,000 ／ （貸方）消耗品費 11,000"}, {"num": 71, "chapter": 6, "chapterName": "資本・決算整理", "topic": "費用の前払い（前払保険料）", "level": "標準", "text": "花屋を営む株式会社は、当期の8月1日に店舗の火災保険料1年分180,000円を支払い、保険料として処理していた。決算日は3月31日である。翌事業年度に対応する分を前払保険料勘定へ振り替える決算整理仕訳をしなさい。", "debit": [["前払保険料", 60000]], "credit": [["保険料", 60000]], "sections": {"根拠": "保険料のうち翌事業年度に対応する部分は、当期の費用から除いて前払保険料（資産）に振り替えます。8月1日から翌年7月31日までの1年分のうち、決算日（3月31日）時点で未経過なのは4月から7月の4か月分です。", "計算過程": "前払分 ＝ 180,000 × 4か月／12か月 ＝ 60,000。当期の保険料 ＝ 180,000 − 60,000 ＝ 120,000（当期経過分は8月から3月の8か月分で、180,000 × 8か月／12か月 ＝ 120,000 とも一致します）。", "引っかけ": "当期分（8か月分、120,000円）を振り替えてしまう逆転ミスに注意。振り替えるのは「まだ来ていない期間」の分です。月数は、支払日から決算日までと、決算日から期間末までの両方を数えて検算してください。", "関連論点": "翌期の期首には、（借方）保険料 60,000 ／ （貸方）前払保険料 60,000 と振り戻して当期の費用に戻します。"}, "answerText": "（借方）前払保険料 60,000 ／ （貸方）保険料 60,000"}, {"num": 72, "chapter": 6, "chapterName": "資本・決算整理", "topic": "収益の前受け（前受家賃）", "level": "標準", "text": "貸店舗を所有する株式会社は、当期の10月1日に家賃1年分720,000円を受け取り、受取家賃として処理していた。決算日は3月31日である。翌事業年度に対応する分を前受家賃勘定へ振り替える決算整理仕訳をしなさい。", "debit": [["受取家賃", 360000]], "credit": [["前受家賃", 360000]], "sections": {"根拠": "家賃のうち翌事業年度に対応する部分は、まだ当期の収益ではないので受取家賃から除き、前受家賃（負債）に振り替えます。10月1日から翌年9月30日までの1年分のうち、決算日（3月31日）時点で未経過なのは4月から9月の6か月分です。", "計算過程": "前受分 ＝ 720,000 × 6か月／12か月 ＝ 360,000。当期の受取家賃 ＝ 720,000 − 360,000 ＝ 360,000。", "引っかけ": "前受家賃を資産だと思って借方に置かないこと。「先にもらったけれど、まだ貸していない期間の分」は、サービスを提供する義務として負債です。問71の前払保険料（資産）と向きが逆になります。", "関連論点": "翌期の期首には、（借方）前受家賃 360,000 ／ （貸方）受取家賃 360,000 と振り戻します。"}, "answerText": "（借方）受取家賃 360,000 ／ （貸方）前受家賃 360,000"}, {"num": 73, "chapter": 6, "chapterName": "資本・決算整理", "topic": "収益の未収（未収利息）", "level": "標準", "text": "家具の小売業を営む株式会社は、当期の12月1日に取引先へ2,000,000円を貸し付けた。利率は年3％、利息は返済時に一括して受け取る契約である。決算日は3月31日である。当期に対応する利息を未収利息勘定で計上する決算整理仕訳をしなさい。", "debit": [["未収利息", 20000]], "credit": [["受取利息", 20000]], "sections": {"根拠": "利息はまだ受け取っていなくても、貸付期間が経過した分は当期の収益です。12月1日から3月31日までの4か月分を受取利息に計上し、未収利息（資産）を立てます。", "計算過程": "未収利息 ＝ 貸付金2,000,000 × 年利率3％ × 4か月／12か月 ＝ 60,000 × 4／12 ＝ 20,000。", "引っかけ": "1年分の利息60,000円をそのまま計上しないこと。決算日までに経過した月数分だけが当期の収益です。月数は貸付月（12月）を含めて、12・1・2・3月の4か月と数えます。", "関連論点": "問72の前受家賃（負債）と本問の未収利息（資産）は、収益側の対になる処理です。「先にもらった分は負債」「まだもらっていない分は資産」と整理してください。"}, "answerText": "（借方）未収利息 20,000 ／ （貸方）受取利息 20,000"}, {"num": 74, "chapter": 6, "chapterName": "資本・決算整理", "topic": "費用の未払い（未払給料）", "level": "基本", "text": "飲食店を営む株式会社の決算にあたり、当期に発生した給料のうち185,000円が未払いであることが判明した。未払給料勘定で処理する決算整理仕訳をしなさい。", "debit": [["給料", 185000]], "credit": [["未払給料", 185000]], "sections": {"根拠": "当期に発生した給料は、支払いが翌期でも当期の費用です。給料を借方に計上し、未払給料（負債）を立てます。", "引っかけ": "「払っていないから費用にしない」のは誤りです。簿記では、お金の出入りではなく、発生したかどうかで当期の費用・収益を決めます。", "関連論点": "問71の前払保険料（費用を減らす）と本問の未払給料（費用を増やす）は、費用側の対になる処理です。収益側の前受・未収（問72・問73）とあわせて4つを並べて覚えてください。"}, "answerText": "（借方）給料 185,000 ／ （貸方）未払給料 185,000"}, {"num": 75, "chapter": 6, "chapterName": "資本・決算整理", "topic": "現金過不足の決算整理", "level": "基本", "text": "小売店を営む株式会社では、現金過不足勘定に借方残高4,200円がある。決算日までに原因が判明しなかったため、決算整理仕訳をしなさい。", "debit": [["雑損", 4200]], "credit": [["現金過不足", 4200]], "sections": {"根拠": "現金過不足勘定の借方残高は、現金が帳簿より不足していたことを意味します。原因不明のまま決算日を迎えた不足分は、雑損（費用）へ振り替えて現金過不足勘定を消します。", "引っかけ": "現金過不足勘定をそのまま翌期へ繰り越さないこと。決算では必ず雑損または雑益へ振り替えてゼロにします。なお、不足が見つかった時点では雑損にせず、まず現金過不足に仮置きするのが順序です。", "関連論点": "現金過不足勘定が貸方残高（現金の過剰）の場合は、（借方）現金過不足 ／ （貸方）雑益 と逆向きになります。決算前に原因が判明した場合は、判明した科目へ振り替えます。"}, "answerText": "（借方）雑損 4,200 ／ （貸方）現金過不足 4,200"}, {"num": 76, "chapter": 6, "chapterName": "資本・決算整理", "topic": "当座借越の振替", "level": "基本", "text": "衣料品店を営む株式会社の決算にあたり、当座預金勘定が貸方残高230,000円となっている。当座借越勘定へ振り替える決算整理仕訳をしなさい。", "debit": [["当座預金", 230000]], "credit": [["当座借越", 230000]], "sections": {"根拠": "当座預金の貸方残高は、預金残高を超えて支払い、銀行から借りている状態（当座借越）です。決算整理で当座預金をゼロに戻し、当座借越（負債）として置き直します。", "引っかけ": "期中から当座借越勘定を使う処理は旧制度です。期中は当座預金の貸方残高のまま処理し、振り替えるのは決算のときだけです。仕訳の向きも、当座預金が借方・当座借越が貸方と、直感と逆になりやすいので注意してください。", "関連論点": "当座借越は貸借対照表の負債の部に表示されます。翌期の期首には、（借方）当座借越 230,000 ／ （貸方）当座預金 230,000 と振り戻します。"}, "answerText": "（借方）当座預金 230,000 ／ （貸方）当座借越 230,000"}, {"num": 77, "chapter": 6, "chapterName": "資本・決算整理", "topic": "収益・費用の損益勘定への振替", "level": "応用", "text": "青果の卸売業を営む株式会社の決算整理後残高試算表には、次の収益・費用の残高がある。売上5,200,000円、受取利息30,000円、仕入3,100,000円、給料1,200,000円、支払家賃480,000円。収益と費用を損益勘定へ振り替える仕訳をしなさい。\n※2本分の仕訳をまとめて入力してください。", "debit": [["売上", 5200000], ["受取利息", 30000], ["損益", 4780000]], "credit": [["損益", 5230000], ["仕入", 3100000], ["給料", 1200000], ["支払家賃", 480000]], "sections": {"根拠": "決算では、収益・費用の各勘定をゼロにして損益勘定に集めます。収益は貸方残高なので借方に書いて消し、損益勘定の貸方へ（1行目）。費用は借方残高なので貸方に書いて消し、損益勘定の借方へ（2行目）。損益勘定の中で収益と費用が向き合い、差額が当期純損益になります。", "計算過程": "収益合計 ＝ 売上5,200,000 ＋ 受取利息30,000 ＝ 5,230,000。費用合計 ＝ 仕入3,100,000 ＋ 給料1,200,000 ＋ 支払家賃480,000 ＝ 4,780,000。当期純利益 ＝ 収益合計5,230,000 − 費用合計4,780,000 ＝ 450,000。振替後の損益勘定は貸方残高450,000円となり、これが当期純利益です。", "引っかけ": "振替の向きを逆にしないこと。収益勘定を消すときは借方、費用勘定を消すときは貸方に書きます。「残高がある側と反対側に書いて消す」と考えると迷いません。", "関連論点": "仕入3,100,000円は、問64の売上原価算定を済ませた後の残高です。決算整理で売上原価に直してから損益勘定へ振り替える、という順序を押さえてください。"}, "answerText": "（借方）売上 5,200,000、受取利息 30,000 ／ （貸方）損益 5,230,000\n（借方）損益 4,780,000 ／ （貸方）仕入 3,100,000、給料 1,200,000、支払家賃 480,000"}, {"num": 78, "chapter": 6, "chapterName": "資本・決算整理", "topic": "純利益・純損失の繰越利益剰余金への振替", "level": "標準", "text": "次の2つの場合について、損益勘定の残高を繰越利益剰余金勘定へ振り替える仕訳をしなさい。\n（1）問77の会社では、損益勘定が貸方残高450,000円（当期純利益）となった。\n（2）パン製造販売業を営む別の会社では、損益勘定が借方残高180,000円（当期純損失）となった。\n※2本分の仕訳をまとめて入力してください。", "debit": [["損益", 450000], ["繰越利益剰余金", 180000]], "credit": [["繰越利益剰余金", 450000], ["損益", 180000]], "sections": {"根拠": "当期純利益は繰越利益剰余金（純資産）を増やし、当期純損失は繰越利益剰余金を減らします。損益勘定をゼロにするため、（1）では損益を借方に、（2）では損益を貸方に書きます。", "引っかけ": "純利益の振替先を資本金勘定にしないこと。個人商店時代の旧制度では資本金へ振り替えていましたが、株式会社では繰越利益剰余金が振替先です。また、純損失の場合に仕訳の向きを純利益と同じにしないこと。", "関連論点": "繰越利益剰余金は、問63の配当の原資にもなります。「利益が出れば繰越利益剰余金が増え、配当や損失で減る」という流れで、資本の章全体がつながります。\n## 第7章　伝票・帳簿"}, "answerText": "（1）（借方）損益 450,000 ／ （貸方）繰越利益剰余金 450,000\n（2）（借方）繰越利益剰余金 180,000 ／ （貸方）損益 180,000"}, {"num": 79, "chapter": 7, "chapterName": "伝票・帳簿", "topic": "入金伝票", "level": "基本", "text": "食品卸売業の当社は、得意先のカフェから売掛金128,000円を現金で回収し、入金伝票を起票した。入金伝票の貸方科目は売掛金128,000円である。この取引の仕訳をしなさい。", "debit": [["現金", 128000]], "credit": [["売掛金", 128000]], "sections": {"根拠": "現金を受け取る取引は入金伝票で起票し、借方は常に現金になる。入金伝票に書かれた売掛金は貸方科目であり、売掛金の回収による減少を表す。売掛金元帳では得意先口座の貸方にも記入される。", "引っかけ": "入金伝票に記載された科目を借方に置かないこと。伝票に書くのは現金の相手科目であり、入金伝票では貸方、出金伝票では借方になる。", "関連論点": "現金出納帳では受入欄（借方）に128,000円が記入される。"}, "answerText": "（借方）現金 128,000 ／ （貸方）売掛金 128,000"}, {"num": 80, "chapter": 7, "chapterName": "伝票・帳簿", "topic": "出金伝票・固定資産台帳", "level": "基本", "text": "飲食店を営む当社は、店舗用の冷蔵庫（備品）198,000円を購入し、代金を現金で支払って出金伝票を起票した。出金伝票の借方科目は備品198,000円である。この取引の仕訳をしなさい。", "debit": [["備品", 198000]], "credit": [["現金", 198000]], "sections": {"根拠": "現金を支払う取引は出金伝票で起票し、貸方は常に現金になる。出金伝票に書かれた備品は借方科目であり、備品の取得を表す。取得した冷蔵庫は固定資産台帳に取得年月日・取得原価198,000円などを記録する。", "引っかけ": "備品の購入代金を消耗品費などの費用にしないこと。使用期間が長期にわたる資産は備品として計上し、減価償却を通じて費用化する。", "関連論点": "現金出納帳では支払欄（貸方）に198,000円が記入される。"}, "answerText": "（借方）備品 198,000 ／ （貸方）現金 198,000"}, {"num": 81, "chapter": 7, "chapterName": "伝票・帳簿", "topic": "振替伝票", "level": "基本", "text": "文具卸売業の当社は、商品165,000円を掛けで仕入れ、振替伝票を起票した。振替伝票には借方に仕入165,000円、貸方に買掛金165,000円と記載されている。この取引の仕訳をしなさい。", "debit": [["仕入", 165000]], "credit": [["買掛金", 165000]], "sections": {"根拠": "現金の受払いを伴わない取引は振替伝票で起票する。入金・出金伝票と違い、振替伝票には借方科目と貸方科目の両方を記載する。掛仕入では仕入の発生（借方）と買掛金の増加（貸方）を記録する。", "引っかけ": "現金が動かないからといって記録を省略しないこと。掛取引も発生時点で仕訳する。", "関連論点": "仕入帳には仕入高として、買掛金元帳では仕入先口座の貸方に、それぞれ165,000円が記入される。"}, "answerText": "（借方）仕入 165,000 ／ （貸方）買掛金 165,000"}, {"num": 82, "chapter": 7, "chapterName": "伝票・帳簿", "topic": "証ひょう・請求書の読み取り（税抜方式）", "level": "標準", "text": "青果卸売業の当社は、仕入先から次の請求書を受け取り、商品を掛けで仕入れた。請求書には「商品代金（税抜）340,000円、消費税額34,000円、合計374,000円」と記載されている。消費税は税抜方式で処理する。この取引の仕訳をしなさい。", "debit": [["仕入", 340000], ["仮払消費税", 34000]], "credit": [["買掛金", 374000]], "sections": {"根拠": "請求書は掛仕入の証ひょうである。税抜方式では、商品本体340,000円を仕入に、消費税34,000円を仮払消費税（資産）に分け、支払義務の総額374,000円を買掛金に計上する。仕入帳には税抜の仕入高340,000円を、買掛金元帳には仕入先口座の貸方に374,000円を記入する。", "計算過程": "買掛金 ＝ 商品代金（税抜）340,000 ＋ 消費税額34,000 ＝ 374,000。借方合計340,000 ＋ 34,000 ＝ 374,000で貸方と一致する。", "引っかけ": "仕入を税込合計374,000円で計上しないこと。税抜方式では仕入は本体価格のみであり、消費税は仮払消費税として分離する。", "関連論点": "仮払消費税は、決算時に仮受消費税と相殺され、差額が未払消費税などになる。"}, "answerText": "（借方）仕入 340,000、仮払消費税 34,000 ／ （貸方）買掛金 374,000"}, {"num": 83, "chapter": 7, "chapterName": "伝票・帳簿", "topic": "証ひょう・領収書の読み取り（税抜方式）", "level": "標準", "text": "美容室を営む当社は、消耗品を購入して現金で支払い、次の領収書を受け取った。領収書には「合計19,800円（うち消費税額1,800円）、但し消耗品代として」と記載されている。消費税は税抜方式で処理する。この取引の仕訳をしなさい。", "debit": [["消耗品費", 18000], ["仮払消費税", 1800]], "credit": [["現金", 19800]], "sections": {"根拠": "領収書は現金支払いの証ひょうであり、但し書きから支出の内容が消耗品代であることが分かる。税抜方式では、本体価格を消耗品費に、消費税額を仮払消費税に分け、支払総額19,800円を現金の減少とする。出金伝票を起票する場合は、借方科目として消耗品費18,000円と仮払消費税1,800円を記載する。", "計算過程": "消耗品費（本体価格）＝ 合計19,800 − 消費税額1,800 ＝ 18,000。借方合計18,000 ＋ 1,800 ＝ 19,800で貸方と一致する。", "引っかけ": "領収書の合計額19,800円をそのまま消耗品費にしないこと。税額が明示されている場合は本体と消費税を分ける。", "関連論点": "現金出納帳では支払欄に19,800円が記入され、残高が同額減少する。"}, "answerText": "（借方）消耗品費 18,000、仮払消費税 1,800 ／ （貸方）現金 19,800"}, {"num": 84, "chapter": 7, "chapterName": "伝票・帳簿", "topic": "一部現金取引・全額掛起票", "level": "標準", "text": "アパレル卸売業の当社は、商品240,000円を販売し、代金のうち90,000円を現金で受け取り、残額を掛けとした。当社は一部現金取引について、取引全額を掛取引として振替伝票を起票し、現金受取分について入金伝票を起票する方法を採用している。このとき起票される振替伝票の仕訳をしなさい。", "debit": [["売掛金", 240000]], "credit": [["売上", 240000]], "sections": {"根拠": "全額を掛取引として起票する方法では、まず販売総額240,000円の全額を売掛金として振替伝票に起票する。そのうえで現金受取分90,000円について入金伝票を起票し、（借方）現金90,000／（貸方）売掛金90,000と記録することで、売掛金の残高が掛残額と一致する。", "計算過程": "掛残額 ＝ 販売総額240,000 − 現金受取分90,000 ＝ 150,000。売掛金の残高 ＝ 振替伝票の借方240,000 − 入金伝票の貸方90,000 ＝ 150,000で、掛残額と一致する。", "引っかけ": "振替伝票の売掛金を掛残額150,000円にしないこと。それは現金分と掛分を分けて起票する分割起票の方法であり、本問の起票方法とは異なる。", "関連論点": "売上帳には売上高240,000円が記入され、売掛金元帳では得意先口座の借方に240,000円、貸方に90,000円が記入される。"}, "answerText": "（借方）売掛金 240,000 ／ （貸方）売上 240,000"}, {"num": 85, "chapter": 7, "chapterName": "伝票・帳簿", "topic": "一部現金取引・分割起票", "level": "標準", "text": "家電小売業の当社は、商品180,000円を仕入れ、代金のうち60,000円を現金で支払い、残額を掛けとした。当社は一部現金取引について、現金支払分を出金伝票に、掛分を振替伝票に分けて起票する方法を採用している。このとき起票される出金伝票の仕訳をしなさい。", "debit": [["仕入", 60000]], "credit": [["現金", 60000]], "sections": {"根拠": "分割起票の方法では、現金で支払った60,000円分を出金伝票に、掛けとした120,000円分を振替伝票に分けて起票する。出金伝票の仕訳は、現金支払分に対応する仕入60,000円（借方）と現金60,000円（貸方）である。振替伝票では（借方）仕入120,000／（貸方）買掛金120,000と起票する。", "計算過程": "掛残額 ＝ 仕入総額180,000 − 現金支払分60,000 ＝ 120,000。仕入の合計 ＝ 出金伝票分60,000 ＋ 振替伝票分120,000 ＝ 180,000で、仕入総額と一致する。", "引っかけ": "出金伝票の借方を仕入総額180,000円にしないこと。それは全額を掛取引として振替伝票を起票し、現金分を出金伝票で買掛金の支払いとして処理する方法であり、本問の分割起票とは異なる。", "関連論点": "仕入帳には仕入高180,000円が記入され、買掛金元帳では仕入先口座の貸方に掛分120,000円だけが記入される。"}, "answerText": "（借方）仕入 60,000 ／ （貸方）現金 60,000"}, {"num": 86, "chapter": 7, "chapterName": "伝票・帳簿", "topic": "伝票集計から仕訳帳への転記（入金伝票）", "level": "応用", "text": "雑貨卸売業の当社は、1日分の入金伝票を集計したところ、貸方科目の内訳は売掛金286,000円、売上154,000円、受取手数料22,000円であった。この入金伝票の集計を仕訳帳へ転記する際の仕訳をしなさい。", "debit": [["現金", 462000]], "credit": [["売掛金", 286000], ["売上", 154000], ["受取手数料", 22000]], "sections": {"根拠": "入金伝票はすべて借方が現金であるため、集計して仕訳帳へ転記する際は、現金の借方を合計額で一括して記録し、貸方には相手科目ごとの集計額を並べる。これにより、伝票を1枚ずつ転記する手間を省きながら、総勘定元帳の各勘定へは科目別合計額で転記できる。", "計算過程": "現金の借方合計 ＝ 売掛金286,000 ＋ 売上154,000 ＋ 受取手数料22,000 ＝ 462,000。貸方合計286,000 ＋ 154,000 ＋ 22,000 ＝ 462,000で借方と一致する。", "引っかけ": "現金売上154,000円を売掛金の回収と混同しないこと。入金伝票の貸方科目が売上であるものは現金売上であり、売掛金とは別科目で集計する。", "関連論点": "現金出納帳の受入欄の合計も462,000円となり、集計額と照合できる。"}, "answerText": "（借方）現金 462,000 ／ （貸方）売掛金 286,000、売上 154,000、受取手数料 22,000"}, {"num": 87, "chapter": 7, "chapterName": "伝票・帳簿", "topic": "伝票集計から仕訳帳への転記（振替伝票）", "level": "応用", "text": "建材卸売業の当社は、1日分の振替伝票を集計したところ、借方科目の内訳は仕入520,000円、売掛金390,000円、電子記録債権180,000円、貸方科目の内訳は買掛金520,000円、売上390,000円、売掛金180,000円であった。なお、電子記録債権は売掛金について発生記録を行ったものである。この振替伝票の集計を仕訳帳へ転記する際の仕訳をしなさい。", "debit": [["仕入", 520000], ["売掛金", 390000], ["電子記録債権", 180000]], "credit": [["買掛金", 520000], ["売上", 390000], ["売掛金", 180000]], "sections": {"根拠": "振替伝票の集計を仕訳帳へ転記する際は、借方科目と貸方科目をそれぞれ科目別に集計して並べる。内訳は、掛仕入（仕入520,000／買掛金520,000）、掛売上（売掛金390,000／売上390,000）、売掛金の電子記録債権への振替（電子記録債権180,000／売掛金180,000）の3取引である。売掛金は借方と貸方の両方に現れるが、相殺せずに両建てで転記する。", "計算過程": "借方合計 ＝ 仕入520,000 ＋ 売掛金390,000 ＋ 電子記録債権180,000 ＝ 1,090,000。貸方合計 ＝ 買掛金520,000 ＋ 売上390,000 ＋ 売掛金180,000 ＝ 1,090,000で借方と一致する。", "引っかけ": "売掛金の借方390,000円と貸方180,000円を相殺して借方210,000円だけを転記しないこと。総勘定元帳へは借方合計と貸方合計をそれぞれ転記するため、集計仕訳でも両建てにする。", "関連論点": "売掛金元帳では得意先口座の借方に390,000円、貸方に180,000円が記入され、差額210,000円が売掛金の増加分になる。"}, "answerText": "（借方）仕入 520,000、売掛金 390,000、電子記録債権 180,000 ／ （貸方）買掛金 520,000、売上 390,000、売掛金 180,000"}, {"num": 88, "chapter": 7, "chapterName": "伝票・帳簿", "topic": "現金出納帳と現金実際有高の照合", "level": "標準", "text": "書店を営む当社が閉店後に現金出納帳の残高と現金の実際有高を照合したところ、現金出納帳の残高は96,400円、実際有高は93,900円であり、不足の原因は不明であった。この不足を記録する仕訳をしなさい。", "debit": [["現金過不足", 2500]], "credit": [["現金", 2500]], "sections": {"根拠": "現金出納帳は現金の受払いと残高を記録する補助簿であり、帳簿残高は現金勘定の残高と一致する。実際有高が帳簿残高より少ない場合は、現金勘定を実際有高に合わせるため不足分を現金の貸方に記録し、原因が判明するまで現金過不足勘定の借方に仮置きする。", "計算過程": "不足額 ＝ 現金出納帳の残高96,400 − 実際有高93,900 ＝ 2,500。振替後の現金残高 ＝ 96,400 − 2,500 ＝ 93,900で実際有高と一致する。", "引っかけ": "原因不明の時点で直ちに雑損にしないこと。雑損へ振り替えるのは、原因不明のまま決算日を迎えた場合である。", "関連論点": "後日原因が判明した場合は、現金過不足勘定から判明した科目へ振り替える。実際有高が多い過剰の場合は仕訳が逆になる。"}, "answerText": "（借方）現金過不足 2,500 ／ （貸方）現金 2,500"}, {"num": 89, "chapter": 7, "chapterName": "伝票・帳簿", "topic": "当座預金出納帳・電子記録債務の決済", "level": "標準", "text": "部品卸売業の当社は、買掛金について支払記録を行っていた電子記録債務275,000円の決済日が到来し、当座預金口座から275,000円が引き落とされた。当座預金出納帳の支払欄に275,000円と記入した。この取引の仕訳をしなさい。", "debit": [["電子記録債務", 275000]], "credit": [["当座預金", 275000]], "sections": {"根拠": "電子記録債務は、買掛金などの支払義務を電子記録として記録した負債であり、決済日に当座預金口座から引き落とされて消滅する。したがって電子記録債務の減少（借方）と当座預金の減少（貸方）を記録する。当座預金出納帳は当座預金の預入・支払と残高を記録する補助簿であり、支払欄への記入は当座預金勘定の貸方記入に対応する。", "引っかけ": "決済時に買掛金を借方にしないこと。買掛金は支払記録を行った時点で電子記録債務へ振り替え済みであり、決済時に消滅するのは電子記録債務である。", "関連論点": "支払記録を行った時点の仕訳は（借方）買掛金275,000／（貸方）電子記録債務275,000であり、その際に買掛金元帳の仕入先口座の借方にも記入される。"}, "answerText": "（借方）電子記録債務 275,000 ／ （貸方）当座預金 275,000"}, {"num": 90, "chapter": 7, "chapterName": "伝票・帳簿", "topic": "売上帳・商品有高帳・売掛金元帳と売上返品", "level": "応用", "text": "家具卸売業の当社は、得意先へ掛けで販売した商品の一部が品違いのため返品された。返品額は本体価格60,000円、消費税額6,000円、合計66,000円であり、掛代金から差し引くこととした。消費税は税抜方式で処理する。この返品の仕訳をしなさい。", "debit": [["売上", 60000], ["仮受消費税", 6000]], "credit": [["売掛金", 66000]], "sections": {"根拠": "売上返品は販売の取消しであるため、販売時に計上した売上（本体価格60,000円）と仮受消費税6,000円を取り消し、売掛金を合計66,000円減少させる。補助簿では、売上帳に返品として売上高60,000円を差し引く形で記入し、商品有高帳では返品された商品を受入欄に記入して在庫に戻し、売掛金元帳では得意先口座の貸方に66,000円を記入する。", "計算過程": "売掛金の減少額 ＝ 本体価格60,000 ＋ 消費税額6,000 ＝ 66,000。借方合計60,000 ＋ 6,000 ＝ 66,000で貸方と一致する。", "引っかけ": "返品額を仕入として処理しないこと。売上返品は売上の取消しであり、仕入の計上ではない。また、仮受消費税の取消しを忘れて売上だけを取り消すと貸借が合わない。", "関連論点": "仕入返品の場合は逆に、買掛金を借方に、仕入と仮払消費税を貸方に記録し、仕入帳と商品有高帳（払出欄）に記入する。\n---"}, "answerText": "（借方）売上 60,000、仮受消費税 6,000 ／ （貸方）売掛金 66,000"}], "patterns": [{"chapter": "第1章　現金・預金", "topic": "現金売上", "pattern": "（借）現金／（貸）売上", "drill": "問1", "mock": ""}, {"chapter": "第1章　現金・預金", "topic": "普通預金への預入", "pattern": "（借）普通預金／（貸）現金", "drill": "問2", "mock": ""}, {"chapter": "第1章　現金・預金", "topic": "当座預金への預入", "pattern": "（借）当座預金／（貸）現金", "drill": "問3", "mock": ""}, {"chapter": "第1章　現金・預金", "topic": "口座振替による費用支払", "pattern": "（借）通信費など／（貸）普通預金", "drill": "問4", "mock": ""}, {"chapter": "第1章　現金・預金", "topic": "現金過不足・不足（帳簿より実際が少ない）", "pattern": "（借）現金過不足／（貸）現金", "drill": "問5・問88", "mock": ""}, {"chapter": "第1章　現金・預金", "topic": "現金過不足・過剰（帳簿より実際が多い）", "pattern": "（借）現金／（貸）現金過不足", "drill": "問6", "mock": ""}, {"chapter": "第1章　現金・預金", "topic": "現金過不足・原因判明（費用の記帳漏れ）", "pattern": "（借）水道光熱費など／（貸）現金過不足", "drill": "問7", "mock": "第2回問7・第5回問14・第6回問11"}, {"chapter": "第1章　現金・預金", "topic": "小口現金・前渡し", "pattern": "（借）小口現金／（貸）当座預金", "drill": "問8", "mock": ""}, {"chapter": "第1章　現金・預金", "topic": "小口現金・支払報告と補給", "pattern": "（借）旅費交通費・消耗品費・通信費など／（貸）現金・当座預金（翌日補給の場合は小口現金）", "drill": "問9", "mock": "第1回問6・第3回問5・第5回問11"}, {"chapter": "第1章　現金・預金", "topic": "当座借越（残高を超える支払い）", "pattern": "（借）買掛金など／（貸）当座預金", "drill": "問10", "mock": "第4回問5"}, {"chapter": "第1章　現金・預金", "topic": "受取商品券での販売", "pattern": "（借）受取商品券／（貸）売上", "drill": "問11", "mock": "第2回問14・第4回問6"}, {"chapter": "第1章　現金・預金", "topic": "預金口座間の振替・手数料", "pattern": "（借）当座預金・支払手数料／（貸）普通預金", "drill": "問12", "mock": ""}, {"chapter": "第2章　商品売買", "topic": "掛仕入", "pattern": "（借）仕入／（貸）買掛金", "drill": "問13", "mock": ""}, {"chapter": "第2章　商品売買", "topic": "掛売上", "pattern": "（借）売掛金／（貸）売上", "drill": "問14", "mock": ""}, {"chapter": "第2章　商品売買", "topic": "現金仕入", "pattern": "（借）仕入／（貸）現金", "drill": "問15", "mock": ""}, {"chapter": "第2章　商品売買", "topic": "仕入諸掛り・引取運賃（現金払い）", "pattern": "（借）仕入（商品代金＋運賃）／（貸）買掛金・現金", "drill": "問16", "mock": "第3回問1・第6回問5"}, {"chapter": "第2章　商品売買", "topic": "発送費を当社が負担する売上", "pattern": "（借）売掛金／（貸）売上　と　（借）発送費／（貸）現金", "drill": "問17", "mock": "第1回問14・第6回問6"}, {"chapter": "第2章　商品売買", "topic": "仕入返品", "pattern": "（借）買掛金／（貸）仕入", "drill": "問18", "mock": "第1回問13・第5回問5"}, {"chapter": "第2章　商品売買", "topic": "売上返品（掛け）", "pattern": "（借）売上／（貸）売掛金", "drill": "問19・問90", "mock": "第4回問1"}, {"chapter": "第2章　商品売買", "topic": "売上返品（現金返金）", "pattern": "（借）売上／（貸）現金", "drill": "問20", "mock": ""}, {"chapter": "第2章　商品売買", "topic": "消費税・税抜方式の仕入", "pattern": "（借）仕入・仮払消費税／（貸）買掛金", "drill": "問21・問57・問82", "mock": "第1回問5・第3回問12・第5回問8・第6回問5"}, {"chapter": "第2章　商品売買", "topic": "消費税・税抜方式の売上", "pattern": "（借）売掛金／（貸）売上・仮受消費税", "drill": "問22・問58", "mock": "第2回問6・第6回問15"}, {"chapter": "第2章　商品売買", "topic": "販売のつど売上原価を計上する方法・販売時", "pattern": "（借）売掛金／（貸）売上　と　（借）売上原価／（貸）商品（指定時は繰越商品）", "drill": "問23", "mock": "第1回問2・第2回問3・第3回問2・第4回問2・第5回問2"}, {"chapter": "第2章　商品売買", "topic": "販売のつど売上原価を計上する方法・仕入時", "pattern": "（借）商品（指定時は繰越商品）／（貸）買掛金", "drill": "問24", "mock": ""}, {"chapter": "第2章　商品売買", "topic": "送料を売上に含めて請求する売上", "pattern": "（借）売掛金（商品代金＋送料）／（貸）売上　と　（借）発送費／（貸）現金", "drill": "問25", "mock": ""}, {"chapter": "第2章　商品売買", "topic": "仕入返品と消費税", "pattern": "（借）買掛金／（貸）仕入・仮払消費税", "drill": "問26", "mock": ""}, {"chapter": "第2章　商品売買", "topic": "仕入代金の一部現金払い", "pattern": "（借）仕入／（貸）現金・買掛金", "drill": "問27", "mock": ""}, {"chapter": "第2章　商品売買", "topic": "販売のつど売上原価・売上返品", "pattern": "（借）売上／（貸）売掛金　と　（借）商品（指定時は繰越商品）／（貸）売上原価", "drill": "問28", "mock": "第2回問13・第6回問2"}, {"chapter": "第3章　債権・債務", "topic": "売掛金の回収", "pattern": "（借）現金・普通預金など／（貸）売掛金", "drill": "問29", "mock": ""}, {"chapter": "第3章　債権・債務", "topic": "買掛金の支払い", "pattern": "（借）買掛金／（貸）当座預金など", "drill": "問30", "mock": ""}, {"chapter": "第3章　債権・債務", "topic": "電子記録債権の発生", "pattern": "（借）電子記録債権／（貸）売掛金", "drill": "問31", "mock": "第1回問1・第3回問3・第5回問1"}, {"chapter": "第3章　債権・債務", "topic": "電子記録債務の発生", "pattern": "（借）買掛金／（貸）電子記録債務", "drill": "問32", "mock": "第2回問1・第4回問3"}, {"chapter": "第3章　債権・債務", "topic": "電子記録債権の期日入金・決済", "pattern": "（借）当座預金／（貸）電子記録債権", "drill": "問33", "mock": "第2回問2・第4回問4"}, {"chapter": "第3章　債権・債務", "topic": "電子記録債務の期日支払い", "pattern": "（借）電子記録債務／（貸）当座預金", "drill": "問89", "mock": "第3回問4・第6回問1"}, {"chapter": "第3章　債権・債務", "topic": "クレジット販売", "pattern": "（借）クレジット売掛金・支払手数料／（貸）売上", "drill": "問34", "mock": "第2回問3・第3回問6・第5回問6"}, {"chapter": "第3章　債権・債務", "topic": "クレジット売掛金の入金", "pattern": "（借）当座預金／（貸）クレジット売掛金", "drill": "問35", "mock": ""}, {"chapter": "第3章　債権・債務", "topic": "貸付金", "pattern": "（借）貸付金／（貸）現金", "drill": "問36", "mock": ""}, {"chapter": "第3章　債権・債務", "topic": "借入金の返済と利息", "pattern": "（借）借入金・支払利息／（貸）現金", "drill": "問37", "mock": "第1回問12・第3回問13・第5回問10・第6回問10"}, {"chapter": "第3章　債権・債務", "topic": "前払金（手付金）の支払い", "pattern": "（借）前払金／（貸）現金", "drill": "問38", "mock": ""}, {"chapter": "第3章　債権・債務", "topic": "前払金の充当", "pattern": "（借）仕入／（貸）前払金・買掛金", "drill": "問39", "mock": "第6回問9"}, {"chapter": "第3章　債権・債務", "topic": "前受金（手付金）の受領", "pattern": "（借）普通預金／（貸）前受金", "drill": "問38の対", "mock": "第1回問11"}, {"chapter": "第3章　債権・債務", "topic": "前受金の相殺", "pattern": "（借）前受金・売掛金／（貸）売上", "drill": "問39の対", "mock": "第5回問9"}, {"chapter": "第3章　債権・債務", "topic": "仮払金の精算", "pattern": "（借）旅費交通費など・現金／（貸）仮払金", "drill": "問40", "mock": ""}, {"chapter": "第3章　債権・債務", "topic": "貸倒れ（前期発生・引当金あり）", "pattern": "（借）貸倒引当金／（貸）売掛金", "drill": "第2問特訓4", "mock": "第1回問7・第3回問15・第6回問12"}, {"chapter": "第3章　債権・債務", "topic": "貸倒れ（当期発生）", "pattern": "（借）貸倒損失／（貸）売掛金", "drill": "第2問特訓4", "mock": "第3回問15・第6回問12"}, {"chapter": "第3章　債権・債務", "topic": "償却債権の取立て", "pattern": "（借）現金／（貸）償却債権取立益", "drill": "—（模試参照）", "mock": "第4回問15・第5回問13"}, {"chapter": "第3章　債権・債務", "topic": "差入保証金", "pattern": "（借）差入保証金／（貸）現金・普通預金", "drill": "問36の類", "mock": "第2回問15"}, {"chapter": "第4章　固定資産", "topic": "取得・付随費用・未払金", "pattern": "（借）備品など（本体＋付随費用）／（貸）未払金・現金", "drill": "問41", "mock": ""}, {"chapter": "第4章　固定資産", "topic": "定額法・残存価額あり", "pattern": "（借）減価償却費／（貸）○○減価償却累計額", "drill": "問42・問67", "mock": ""}, {"chapter": "第4章　固定資産", "topic": "定額法・月割計算", "pattern": "（借）減価償却費（年額×月数÷12）／（貸）○○減価償却累計額", "drill": "問43・問68", "mock": ""}, {"chapter": "第4章　固定資産", "topic": "定率法・初年度", "pattern": "（借）減価償却費（取得原価×償却率）／（貸）○○減価償却累計額", "drill": "問44", "mock": ""}, {"chapter": "第4章　固定資産", "topic": "定率法・2年目以降", "pattern": "（借）減価償却費（期首簿価×償却率）／（貸）○○減価償却累計額", "drill": "問45・問69", "mock": "第1回問3・第3回問8・第4回問8・第5回問4・第6回問4"}, {"chapter": "第4章　固定資産", "topic": "定率法・月割計算", "pattern": "（借）減価償却費（期首簿価×償却率×月数÷12）／（貸）○○減価償却累計額", "drill": "—（模試参照）", "mock": "第2回問4"}, {"chapter": "第4章　固定資産", "topic": "売却益・未収入金", "pattern": "（借）未収入金・○○減価償却累計額／（貸）○○・固定資産売却益", "drill": "問46", "mock": ""}, {"chapter": "第4章　固定資産", "topic": "期中売却・月割償却・売却損", "pattern": "（借）現金・○○減価償却累計額・減価償却費・固定資産売却損／（貸）○○", "drill": "問47", "mock": ""}, {"chapter": "第4章　固定資産", "topic": "除却", "pattern": "（借）○○減価償却累計額・固定資産除却損／（貸）○○", "drill": "問48", "mock": "第1回問4・第3回問7・第6回問3"}, {"chapter": "第4章　固定資産", "topic": "廃棄・廃棄費用", "pattern": "（借）○○減価償却累計額・固定資産除却損／（貸）○○・現金", "drill": "問49", "mock": "第2回問5・第4回問7・第5回問3"}, {"chapter": "第4章　固定資産", "topic": "取得・消費税（税抜方式）", "pattern": "（借）備品・仮払消費税／（貸）普通預金など", "drill": "問50", "mock": ""}, {"chapter": "第5章　給与・税金", "topic": "給料の支払い・天引き", "pattern": "（借）給料／（貸）預り金・普通預金", "drill": "問51", "mock": "第4回問13・第5回問7・第6回問7"}, {"chapter": "第5章　給与・税金", "topic": "社会保険料の会社負担", "pattern": "（借）法定福利費／（貸）預り金", "drill": "問52", "mock": "第4回問10・第5回問7・第6回問7"}, {"chapter": "第5章　給与・税金", "topic": "預り金の納付", "pattern": "（借）預り金・法定福利費／（貸）普通預金", "drill": "問53", "mock": "第2回問11"}, {"chapter": "第5章　給与・税金", "topic": "法人税等の中間納付", "pattern": "（借）仮払法人税等／（貸）普通預金", "drill": "問54", "mock": "第1回問10・第3回問11"}, {"chapter": "第5章　給与・税金", "topic": "法人税等の確定・追加納付", "pattern": "（借）法人税等／（貸）仮払法人税等・未払法人税等", "drill": "問55", "mock": "第2回問10・第4回問12・第6回問8"}, {"chapter": "第5章　給与・税金", "topic": "法人税等の確定・還付", "pattern": "（借）法人税等・未収還付法人税等／（貸）仮払法人税等", "drill": "問56", "mock": ""}, {"chapter": "第5章　給与・税金", "topic": "消費税の確定・納付", "pattern": "（借）仮受消費税／（貸）仮払消費税・普通預金", "drill": "問59", "mock": "第4回問11"}, {"chapter": "第5章　給与・税金", "topic": "消費税の確定・未払い", "pattern": "（借）仮受消費税／（貸）仮払消費税・未払消費税", "drill": "問59", "mock": ""}, {"chapter": "第5章　給与・税金", "topic": "固定資産税・租税公課", "pattern": "（借）租税公課／（貸）普通預金", "drill": "問60", "mock": ""}, {"chapter": "第5章　給与・税金", "topic": "消耗品の購入（領収書・税抜方式を含む）", "pattern": "（借）消耗品費（税抜方式では仮払消費税も分ける）／（貸）現金など", "drill": "問83", "mock": "第1回問15"}, {"chapter": "第6章　資本・決算整理", "topic": "株式会社の設立", "pattern": "（借）普通預金など／（貸）資本金", "drill": "問61", "mock": "第1回問8・第4回問9"}, {"chapter": "第6章　資本・決算整理", "topic": "増資", "pattern": "（借）当座預金など／（貸）資本金", "drill": "問62", "mock": "第2回問8・第3回問9・第5回問15"}, {"chapter": "第6章　資本・決算整理", "topic": "剰余金の配当", "pattern": "（借）繰越利益剰余金／（貸）未払配当金・利益準備金", "drill": "問63", "mock": "第1回問9・第3回問10・第5回問12・第6回問14"}, {"chapter": "第6章　資本・決算整理", "topic": "配当金の支払い", "pattern": "（借）未払配当金／（貸）普通預金など", "drill": "問63", "mock": "第2回問9"}, {"chapter": "第6章　資本・決算整理", "topic": "売上原価の算定（3分法）", "pattern": "（借）仕入／（貸）繰越商品　と　（借）繰越商品／（貸）仕入", "drill": "問64", "mock": ""}, {"chapter": "第6章　資本・決算整理", "topic": "貸倒引当金の設定（差額補充法）", "pattern": "（借）貸倒引当金繰入／（貸）貸倒引当金", "drill": "問65", "mock": ""}, {"chapter": "第6章　資本・決算整理", "topic": "貸倒引当金の戻入れ（差額補充法）", "pattern": "（借）貸倒引当金／（貸）貸倒引当金戻入", "drill": "問66", "mock": ""}, {"chapter": "第6章　資本・決算整理", "topic": "貯蔵品への振替（期首・期末）", "pattern": "（借）消耗品費／（貸）貯蔵品　と　（借）貯蔵品／（貸）消耗品費", "drill": "問70", "mock": ""}, {"chapter": "第6章　資本・決算整理", "topic": "費用の前払い", "pattern": "（借）前払保険料など／（貸）保険料など", "drill": "問71", "mock": "第6回問13"}, {"chapter": "第6章　資本・決算整理", "topic": "収益の前受け", "pattern": "（借）受取家賃など／（貸）前受家賃・前受収益", "drill": "問72", "mock": "第3回問14"}, {"chapter": "第6章　資本・決算整理", "topic": "収益の未収", "pattern": "（借）未収利息・未収収益／（貸）受取利息など", "drill": "問73", "mock": "第4回問14"}, {"chapter": "第6章　資本・決算整理", "topic": "費用の未払い", "pattern": "（借）給料など／（貸）未払給料・未払金など", "drill": "問74", "mock": ""}, {"chapter": "第6章　資本・決算整理", "topic": "現金過不足の決算整理", "pattern": "（借）雑損／（貸）現金過不足　または　（借）現金過不足／（貸）雑益", "drill": "問75", "mock": ""}, {"chapter": "第6章　資本・決算整理", "topic": "当座借越の振替", "pattern": "（借）当座預金／（貸）当座借越", "drill": "問76", "mock": ""}, {"chapter": "第6章　資本・決算整理", "topic": "収益・費用の損益勘定への振替", "pattern": "（借）売上・受取利息など／（貸）損益　と　（借）損益／（貸）仕入・給料など", "drill": "問77", "mock": ""}, {"chapter": "第6章　資本・決算整理", "topic": "純利益の振替", "pattern": "（借）損益／（貸）繰越利益剰余金", "drill": "問78", "mock": ""}, {"chapter": "第6章　資本・決算整理", "topic": "純損失の振替", "pattern": "（借）繰越利益剰余金／（貸）損益", "drill": "問78", "mock": ""}, {"chapter": "第7章　伝票・帳簿", "topic": "入金伝票", "pattern": "現金の収入を起票する。仕訳は（借）現金／（貸）売掛金・売上など", "drill": "問79", "mock": ""}, {"chapter": "第7章　伝票・帳簿", "topic": "出金伝票", "pattern": "現金の支出を起票する。仕訳は（借）備品・費用など／（貸）現金", "drill": "問80", "mock": ""}, {"chapter": "第7章　伝票・帳簿", "topic": "振替伝票", "pattern": "現金が動かない取引を起票する。仕訳は（借）仕入／（貸）買掛金など", "drill": "問81", "mock": ""}, {"chapter": "第7章　伝票・帳簿", "topic": "証ひょう・請求書の読み取り", "pattern": "税抜額で仕入、税額で仮払消費税、税込額で買掛金", "drill": "問82", "mock": ""}, {"chapter": "第7章　伝票・帳簿", "topic": "証ひょう・領収書の読み取り", "pattern": "税抜額で費用、税額で仮払消費税、税込額で現金", "drill": "問83", "mock": ""}, {"chapter": "第7章　伝票・帳簿", "topic": "一部現金取引・全額掛起票", "pattern": "まず全額を掛けで起票し、現金分を別に起票する", "drill": "問84", "mock": ""}, {"chapter": "第7章　伝票・帳簿", "topic": "一部現金取引・分割起票", "pattern": "現金分と掛け分に分けて起票する", "drill": "問85", "mock": ""}, {"chapter": "第7章　伝票・帳簿", "topic": "伝票集計から仕訳帳への転記（入金）", "pattern": "（借）現金（入金伝票の合計）／（貸）相手科目ごとの合計", "drill": "問86", "mock": ""}, {"chapter": "第7章　伝票・帳簿", "topic": "伝票集計から仕訳帳への転記（振替）", "pattern": "振替伝票の取引を科目ごとに集計して転記する", "drill": "問87", "mock": ""}, {"chapter": "第7章　伝票・帳簿", "topic": "現金出納帳と実際有高の照合", "pattern": "差額を現金過不足で処理する", "drill": "問88", "mock": ""}, {"chapter": "第7章　伝票・帳簿", "topic": "当座預金出納帳・電子記録債務の決済", "pattern": "（借）電子記録債務／（貸）当座預金", "drill": "問89", "mock": "第6回問1"}, {"chapter": "第7章　伝票・帳簿", "topic": "売上帳・商品有高帳・売掛金元帳と売上返品", "pattern": "返品は売上帳では控除（赤字記入）、売掛金元帳では貸方、商品有高帳では受入欄（払出単価＝原価）へ記入する", "drill": "問90", "mock": ""}], "accounts": [{"group": "資産", "items": ["現金", "普通預金", "当座預金", "小口現金", "現金過不足", "受取商品券", "売掛金", "電子記録債権", "クレジット売掛金", "貸付金", "前払金", "仮払金", "未収入金", "差入保証金", "商品", "繰越商品", "貯蔵品", "備品", "車両運搬具", "建物", "土地", "仮払消費税", "仮払法人税等", "未収還付法人税等", "前払保険料", "前払家賃", "未収利息", "未収収益"]}, {"group": "資産の評価勘定", "items": ["貸倒引当金", "減価償却累計額", "備品減価償却累計額", "建物減価償却累計額", "車両運搬具減価償却累計額", "機械装置減価償却累計額"]}, {"group": "負債", "items": ["買掛金", "電子記録債務", "借入金", "前受金", "預り金", "未払金", "未払配当金", "仮受消費税", "未払消費税", "未払法人税等", "前受家賃", "前受収益", "未払給料", "未払保険料", "未払利息", "当座借越"]}, {"group": "資本・損益", "items": ["資本金", "利益準備金", "繰越利益剰余金", "損益"]}, {"group": "収益", "items": ["売上", "受取手数料", "受取家賃", "受取利息", "償却債権取立益", "貸倒引当金戻入", "雑益", "固定資産売却益"]}, {"group": "費用", "items": ["仕入", "売上原価", "給料", "法定福利費", "発送費", "支払手数料", "旅費交通費", "通信費", "消耗品費", "水道光熱費", "支払家賃", "保険料", "租税公課", "貸倒引当金繰入", "貸倒損失", "減価償却費", "支払利息", "法人税等", "雑損", "固定資産売却損", "固定資産除却損"]}], "chapters": [{"num": 1, "name": "現金・預金", "lo": 1, "hi": 12}, {"num": 2, "name": "商品売買", "lo": 13, "hi": 28}, {"num": 3, "name": "債権・債務", "lo": 29, "hi": 40}, {"num": 4, "name": "固定資産", "lo": 41, "hi": 50}, {"num": 5, "name": "給与・税金", "lo": 51, "hi": 60}, {"num": 6, "name": "資本・決算整理", "lo": 61, "hi": 78}, {"num": 7, "name": "伝票・帳簿", "lo": 79, "hi": 90}]};
+const Q = {}; DATA.questions.forEach(q=>Q[q.num]=q);
+const STORE_KEY="boki3-progress-v1", THEME_KEY="boki3-theme-v1", PIN_CODE="1234";
+const INTERVALS=[1,3,7,14,30];
+let store=load();
+function load(){ try{ const s=JSON.parse(localStorage.getItem(STORE_KEY)); if(s&&s.q) return s;}catch(e){}
+return {v:1,q:{},days:{}};}
+function save(){ try{ localStorage.setItem(STORE_KEY,JSON.stringify(store));}catch(e){}}
+function todayStr(d){ d=d||new Date(); const p=n=>(n<10?"0":"")+n;
+return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate());}
+function addDays(n){ const d=new Date(); d.setDate(d.getDate()+n); return todayStr(d);}
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function rich(s){ return esc(s).replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>");}
+function fmt(n){ return Number(n).toLocaleString("ja-JP");}
+function rec(num){ return store.q[num]||null;}
+function isDue(num){ const r=rec(num); return r&&r.due&&r.due<=todayStr();}
+function dueNums(){ return DATA.questions.filter(q=>isDue(q.num)).map(q=>q.num);}
+function weakNums(){ return DATA.questions.filter(q=>{const r=rec(q.num);return r&&r.last==="ng";}).map(q=>q.num);}
+function answeredCount(){ return Object.keys(store.q).length;}
+function correctCount(){ return DATA.questions.filter(q=>{const r=rec(q.num);return r&&r.last==="ok";}).length;}
+
+let view={name:"home"};
+let session=null; // {title, nums, idx, results:{}}
+let patternState={query:"",chapter:""};
+let pinInput="", pinPurpose=null;
+
+const app=document.getElementById("app"), tabbar=document.getElementById("tabbar"), modal=document.getElementById("modal");
+const TABS=[["home","⌂","ホーム"],["drill","✎","ドリル"],["pattern","☰","パターン"],["stats","◔","成績"]];
+function renderTabs(){ tabbar.innerHTML=TABS.map(t=>
+`<button type="button" data-act="tab" data-tab="${t[0]}" class="${view.name===t[0]||(t[0]==="drill"&&view.name==="quiz")?"on":""}"><span>${t[1]}</span>${t[2]}</button>`).join("");}
+function go(name){ view={name}; render(); window.scrollTo(0,0);}
+function render(){ renderTabs();
+document.getElementById("hero").classList.toggle("compact",
+["quiz","pattern","stats"].includes(view.name));
+if(view.name==="home") renderHome();
+else if(view.name==="drill") renderDrill();
+else if(view.name==="quiz") renderQuiz();
+else if(view.name==="pattern") renderPattern();
+else if(view.name==="stats") renderStats();
+}
+
+function chapterProgress(ch){ const qs=DATA.questions.filter(q=>q.chapter===ch.num);
+const done=qs.filter(q=>rec(q.num)).length, ok=qs.filter(q=>{const r=rec(q.num);return r&&r.last==="ok";}).length;
+return {total:qs.length,done,ok};}
+function renderHome(){
+const due=dueNums().length, weak=weakNums().length;
+app.innerHTML=`
+<div class="card"><div class="stat-grid">
+<div><div class="num">${answeredCount()}<small style="font-size:14px">/90</small></div><div class="lab">解いた問題</div></div>
+<div><div class="num">${correctCount()}</div><div class="lab">直近で正解</div></div>
+<div><div class="num">${due}</div><div class="lab">今日の復習</div></div>
+</div></div>
+<div class="menu">
+<button type="button" data-act="today"><b>今日の10問</b><span>復習期限と苦手、未着手を混ぜて10問出します</span></button>
+<button type="button" data-act="due" ${due?"":"disabled"}>${due?`<span class="badge">${due}</span>`:""}<b>間隔復習</b><span>期限が来た問題を解き直します</span></button>
+<button type="button" data-act="weak" ${weak?"":"disabled"}>${weak?`<span class="badge">${weak}</span>`:""}<b>苦手だけ</b><span>直近で間違えた問題だけを解きます</span></button>
+<button type="button" data-act="tab" data-tab="pattern"><b>仕訳パターン一覧</b><span>付録1の型を検索して確かめます</span></button>
+</div>
+<div class="card" style="margin-top:14px"><h2>章別ドリル</h2>
+${DATA.chapters.map(ch=>{const p=chapterProgress(ch);return `
+<button type="button" class="chapter-row" data-act="chapter" data-ch="${ch.num}">
+<span class="grow"><b>第${ch.num}章　${esc(ch.name)}</b>
+<span class="muted">問${ch.lo}〜${ch.hi}・${p.done}/${p.total}問着手・正解${p.ok}</span>
+<span class="bar"><i style="width:${Math.round(p.done/p.total*100)}%"></i></span></span>
+<span aria-hidden="true">›</span></button>`;}).join("")}
+</div>
+<p class="muted">大問特訓と模擬試験は本書で解いてください。アプリは仕訳90題の反復と、採点後の型の確認用です。進捗はこの端末に保存されます。</p>
+<p class="muted">お問い合わせ：<a href="mailto:hr-gakushu@outlook.jp">hr-gakushu@outlook.jp</a><br>※合言葉を変更する場合は、事前にこの画面でご案内します。アプリが開けない場合は、お問い合わせ先までご連絡ください。</p>`;
+}
+function renderDrill(){
+app.innerHTML=`<div class="card"><h2>章別ドリル</h2>
+${DATA.chapters.map(ch=>{const p=chapterProgress(ch);return `
+<button type="button" class="chapter-row" data-act="chapter" data-ch="${ch.num}">
+<span class="grow"><b>第${ch.num}章　${esc(ch.name)}</b>
+<span class="muted">問${ch.lo}〜${ch.hi}・${p.done}/${p.total}問着手・正解${p.ok}</span>
+<span class="bar"><i style="width:${Math.round(p.done/p.total*100)}%"></i></span></span>
+<span aria-hidden="true">›</span></button>`;}).join("")}
+</div>
+<div class="card"><h2>問題一覧</h2><p class="muted">問番号をタップするとその問題だけ解けます。○は直近正解、×は直近不正解です。</p>
+${DATA.chapters.map(ch=>`<h3>第${ch.num}章　${esc(ch.name)}</h3><div class="chips">
+${DATA.questions.filter(q=>q.chapter===ch.num).map(q=>{const r=rec(q.num);
+return `<button type="button" data-act="single" data-num="${q.num}">${q.num}${r?(r.last==="ok"?" ○":" ×"):""}</button>`;}).join("")}
+</div>`).join("")}</div>`;
+}
+function startSession(title,nums){
+if(!nums.length) return;
+session={title,nums:nums.slice(),idx:0,results:{},answered:false,entries:null};
+view={name:"quiz"}; render(); window.scrollTo(0,0);
+}
+function todayNums(){
+const due=dueNums(), weak=weakNums().filter(n=>!due.includes(n));
+const unseen=DATA.questions.filter(q=>!rec(q.num)).map(q=>q.num);
+const rest=DATA.questions.map(q=>q.num).filter(n=>!due.includes(n)&&!weak.includes(n)&&!unseen.includes(n));
+// 日付で決まる疑似乱数で未着手と残りを混ぜる
+let seed=Number(todayStr().replace(/-/g,""));
+const rnd=()=>{ seed=(seed*1103515245+12345)%2147483648; return seed/2147483648;};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+return due.concat(weak,shuffle(unseen),shuffle(rest)).slice(0,10);
+}
+function accountOptions(selected){
+let h=`<option value="">科目を選ぶ</option>`;
+DATA.accounts.forEach(g=>{ h+=`<optgroup label="${esc(g.group)}">`+
+g.items.map(a=>`<option value="${esc(a)}" ${a===selected?"selected":""}>${esc(a)}</option>`).join("")+`</optgroup>`;});
+return h;
+}
+function entryRow(side,i,e){
+return `<div class="entry-row">
+<select data-side="${side}" data-i="${i}" class="acc" autocomplete="off" aria-label="${side==="debit"?"借方":"貸方"}科目">${accountOptions(e[0])}</select>
+<input data-side="${side}" data-i="${i}" class="amt" inputmode="numeric" autocomplete="off"
+placeholder="金額" value="${e[1]?fmt(e[1]):""}" aria-label="${side==="debit"?"借方":"貸方"}金額">
+<button type="button" class="del" data-act="del-row" data-side="${side}" data-i="${i}" aria-label="行を消す">×</button>
+</div>`;
+}
+function currentQuestion(){ return Q[session.nums[session.idx]];}
+function renderQuiz(){
+if(!session){ go("home"); return;}
+if(session.idx>=session.nums.length){ renderSessionDone(); return;}
+const q=currentQuestion();
+if(!session.entries) session.entries={debit:[["",0]],credit:[["",0]]};
+const e=session.entries;
+const total=side=>e[side].reduce((s,x)=>s+(Number(x[1])||0),0);
+let resultHtml="";
+if(session.answered){
+const ok=session.results[q.num];
+resultHtml=`<div class="result ${ok?"ok":"ng"}">${ok?"○ 正解です":"× 不正解です。正解と解説を確かめてください"}</div>
+<div class="card exp"><h2>正解</h2>
+<table class="answer-table">
+${q.debit.map(x=>`<tr><td class="side-label">借方</td><td>${esc(x[0])}</td><td class="amt">${fmt(x[1])}</td></tr>`).join("")}
+${q.credit.map(x=>`<tr><td class="side-label">貸方</td><td>${esc(x[0])}</td><td class="amt">${fmt(x[1])}</td></tr>`).join("")}
+</table>
+${["根拠","計算過程","引っかけ","関連論点"].filter(k=>q.sections[k]).map(k=>
+`<h3>【${k}】</h3><p>${rich(q.sections[k])}</p>`).join("")}
+</div>`;
+}
+app.innerHTML=`
+<p class="qmeta">${esc(session.title)}　${session.idx+1} / ${session.nums.length}問</p>
+<div class="card">
+<p class="qmeta"><span class="pill">問${q.num}</span>第${q.chapter}章 ${esc(q.chapterName)}／${esc(q.topic)}／${esc(q.level)}</p>
+<p class="qtext">${esc(q.text)}</p>
+<div class="entry-grid">
+<div class="side debit"><h3>借方</h3><div id="rows-debit">${e.debit.map((x,i)=>entryRow("debit",i,x)).join("")}</div>
+${session.answered?"":`<button type="button" class="add-row" data-act="add-row" data-side="debit">＋ 借方の行を増やす</button>`}</div>
+<div class="side credit"><h3>貸方</h3><div id="rows-credit">${e.credit.map((x,i)=>entryRow("credit",i,x)).join("")}</div>
+${session.answered?"":`<button type="button" class="add-row" data-act="add-row" data-side="credit">＋ 貸方の行を増やす</button>`}</div>
+</div>
+<div class="totals"><span>借方合計 <b id="total-debit">${fmt(total("debit"))}</b>円</span>
+<span>貸方合計 <b id="total-credit">${fmt(total("credit"))}</b>円</span>
+<span id="balance-note">${total("debit")===total("credit")&&total("debit")>0?"貸借が合っています":""}</span></div>
+${session.answered
+? `<div class="btnrow"><button type="button" class="btn" data-act="next">${session.idx+1>=session.nums.length?"結果を見る":"次の問題へ"}</button></div>`
+: `<div class="btnrow"><button type="button" class="btn" data-act="grade">採点する</button>
+<button type="button" class="btn sub" data-act="giveup">答えを見る</button></div>`}
+</div>${resultHtml}`;
+if(session.answered){
+app.querySelectorAll("select.acc,input.amt,.del").forEach(el=>el.disabled=true);
+}
+}
+function readEntries(){
+const out={debit:[],credit:[]};
+app.querySelectorAll(".entry-row").forEach(row=>{
+const sel=row.querySelector("select.acc"), inp=row.querySelector("input.amt");
+const amt=Number(String(inp.value).replace(/[,\s円]/g,""))||0;
+out[sel.dataset.side].push([sel.value,amt]);
+});
+return out;
+}
+function syncTotals(){
+if(!session||session.answered) return;
+session.entries=readEntries();
+const total=side=>session.entries[side].reduce((s,x)=>s+(Number(x[1])||0),0);
+const td=document.getElementById("total-debit"), tc=document.getElementById("total-credit"),
+bn=document.getElementById("balance-note");
+if(td) td.textContent=fmt(total("debit"));
+if(tc) tc.textContent=fmt(total("credit"));
+if(bn) bn.textContent=(total("debit")===total("credit")&&total("debit")>0)?"貸借が合っています":"";
+}
+function sameEntries(a,b){
+const key=x=>x[0]+"|"+x[1];
+const ma=a.filter(x=>x[0]&&x[1]>0).map(key).sort(), mb=b.map(key).sort();
+return ma.length===mb.length&&ma.every((v,i)=>v===mb[i]);
+}
+function grade(giveup){
+const q=currentQuestion();
+session.entries=readEntries();
+const ok=!giveup&&sameEntries(session.entries.debit,q.debit)&&sameEntries(session.entries.credit,q.credit);
+session.results[q.num]=ok; session.answered=true;
+const prev=rec(q.num)||{streak:0,tries:0,okCount:0};
+const streak=ok?prev.streak+1:0;
+store.q[q.num]={last:ok?"ok":"ng",streak,tries:prev.tries+1,
+okCount:prev.okCount+(ok?1:0),
+due:addDays(ok?INTERVALS[Math.min(streak-1,INTERVALS.length-1)]:1),
+lastDate:todayStr()};
+const day=store.days[todayStr()]||{tries:0,ok:0};
+day.tries++; if(ok) day.ok++; store.days[todayStr()]=day;
+save(); renderQuiz();
+const r=app.querySelector(".result"); if(r&&r.scrollIntoView) r.scrollIntoView({behavior:"smooth",block:"center"});
+}
+function renderSessionDone(){
+const nums=session.nums, ok=nums.filter(n=>session.results[n]).length;
+app.innerHTML=`<div class="card" style="text-align:center">
+<h2>${esc(session.title)}　結果</h2>
+<p style="font-size:34px;font-weight:900;margin:10px 0">${ok} / ${nums.length}問</p>
+<p class="muted">${ok===nums.length?"全問正解です。次は間隔を空けて復習しましょう。":"間違えた問題は明日、間隔復習に出てきます。"}</p>
+<div class="btnrow" style="justify-content:center">
+<button type="button" class="btn" data-act="tab" data-tab="home">ホームへ</button>
+${ok<nums.length?`<button type="button" class="btn sub" data-act="retry-ng">間違えた問題だけ解き直す</button>`:""}
+</div></div>
+<div class="card"><h2>内訳</h2>
+${nums.map(n=>{const q=Q[n];return `<button type="button" class="chapter-row" data-act="single" data-num="${n}">
+<span class="grow"><b>問${n}　${esc(q.topic)}</b> <span class="muted">第${q.chapter}章 ${esc(q.chapterName)}</span></span>
+<span>${session.results[n]?"○":"×"}</span></button>`;}).join("")}
+</div>`;
+}
+function patternButtons(p){
+const drill=(p.drill||"").trim();
+if(/^問\d+(・問\d+)*$/.test(drill)){
+return drill.split("・").map(ref=>{const n=ref.slice(1);
+return ` <button type="button" data-act="single" data-num="${n}">問${n}を解く</button>`;}).join("");
+}
+const related=drill.match(/^問(\d+)の(?:対|類)$/);
+if(related) return ` <button type="button" data-act="single" data-num="${related[1]}">関連する問${related[1]}を解く</button>`;
+return "";
+}
+function renderPattern(){
+const chapters=["",...new Set(DATA.patterns.map(p=>p.chapter))];
+const query=patternState.query.trim();
+const list=DATA.patterns.filter(p=>
+(!patternState.chapter||p.chapter===patternState.chapter)&&
+(!query||(p.chapter+p.topic+p.pattern+p.drill+p.mock).includes(query)));
+app.innerHTML=`<div class="card"><h2>仕訳パターン一覧（付録1）</h2>
+<p class="muted">採点したあと、間違えた論点の型を確かめるときに開いてください。</p>
+<input class="search-box" id="pattern-search" type="search" placeholder="論点・科目で検索（例：貸倒、前払）" value="${esc(patternState.query)}">
+<div class="chips">${chapters.map(c=>`<button type="button" data-act="pattern-ch" data-ch="${esc(c)}" class="${patternState.chapter===c?"on":""}">${c?esc(c.replace("　"," ")):"全部"}</button>`).join("")}</div>
+<p class="muted">${list.length}件</p>
+${list.map(p=>`<div class="pattern"><b>${esc(p.topic)}</b> <span class="muted">${esc(p.chapter)}</span>
+<p class="pat">${esc(p.pattern)}</p>
+<p class="refs">ドリル: ${esc(p.drill||"—")}${p.mock?`　模試: ${esc(p.mock)}`:""}
+${patternButtons(p)}</p></div>`).join("")||'<p class="muted">見つかりませんでした。</p>'}
+</div>`;
+const input=document.getElementById("pattern-search");
+input.addEventListener("input",()=>{ patternState.query=input.value;
+const pos=input.selectionStart; renderPattern();
+const ni=document.getElementById("pattern-search"); ni.focus(); ni.setSelectionRange(pos,pos);});
+}
+function renderStats(){
+const totalTries=Object.values(store.q).reduce((s,r)=>s+r.tries,0);
+const totalOk=Object.values(store.q).reduce((s,r)=>s+r.okCount,0);
+const theme=document.documentElement.dataset.themeChoice||"light";
+app.innerHTML=`
+<div class="card"><h2>成績</h2><div class="stat-grid">
+<div><div class="num">${answeredCount()}<small style="font-size:14px">/90</small></div><div class="lab">解いた問題</div></div>
+<div><div class="num">${totalTries?Math.round(totalOk/totalTries*100):0}%</div><div class="lab">通算正答率</div></div>
+<div><div class="num">${dueNums().length}</div><div class="lab">今日の復習</div></div>
+</div></div>
+<div class="card"><h2>章別の苦手</h2>
+${DATA.chapters.map(ch=>{const p=chapterProgress(ch);const ng=p.done-p.ok;return `
+<div class="chapter-row"><span class="grow"><b>第${ch.num}章　${esc(ch.name)}</b>
+<span class="muted">着手${p.done}/${p.total}・正解${p.ok}・苦手${ng}</span>
+<span class="bar"><i style="width:${p.done?Math.round(p.ok/p.done*100):0}%"></i></span></span></div>`;}).join("")}
+${weakNums().length?`<div class="btnrow"><button type="button" class="btn" data-act="weak">苦手だけ解く（${weakNums().length}問）</button></div>`:""}
+</div>
+<div class="card"><h2>表示テーマ</h2>
+<div class="theme-row">
+${[["light","ライト"],["dark","ダーク"],["auto","自動"]].map(t=>
+`<button type="button" data-act="theme" data-theme="${t[0]}" class="${theme===t[0]?"on":""}">${t[1]}</button>`).join("")}
+</div>
+<h3>進捗のリセット</h3>
+<p class="muted">解いた記録と復習期限をすべて消します。合言葉の入力状態は消えません。</p>
+<div class="btnrow"><button type="button" class="btn sub danger" data-act="reset">進捗をリセットする</button></div>
+</div>`;
+}
+function applyTheme(choice){
+try{ localStorage.setItem(THEME_KEY,choice);}catch(e){}
+const dark=choice==="dark"||(choice==="auto"&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);
+document.documentElement.dataset.themeChoice=choice;
+document.documentElement.dataset.theme=dark?"dark":"light";
+const m=document.getElementById("theme-color");
+if(m) m.setAttribute("content",dark?"#0A1F18":"#ffffff");
+}
+function openPin(){
+pinInput=""; pinPurpose="reset"; renderPin();
+}
+function renderPin(){
+modal.innerHTML=`<div class="modal-bg" data-act="pin-bg"><div class="modal">
+<h2 style="margin:0 0 6px;font-size:17px">進捗をリセットしますか</h2>
+<p class="muted">確認のため、数字4桁を入力してください。</p>
+<div class="pin-dots">${[0,1,2,3].map(i=>`<i class="${i<pinInput.length?"on":""}"></i>`).join("")}</div>
+<div class="pin-pad">
+${[1,2,3,4,5,6,7,8,9,"",0,"⌫"].map(n=>n===""?`<span></span>`:
+`<button type="button" data-act="pin-key" data-n="${n}">${n}</button>`).join("")}
+</div>
+<div class="btnrow" style="justify-content:center">
+<button type="button" class="btn sub" data-act="pin-cancel">やめる</button>
+<button type="button" class="btn" data-act="pin-do" ${pinInput===PIN_CODE?"":"disabled"}>リセットする</button>
+</div></div></div>`;
+}
+function closePin(){ modal.innerHTML=""; pinInput=""; pinPurpose=null;}
+
+document.addEventListener("click",ev=>{
+const el=ev.target.closest("[data-act]"); if(!el) return;
+const act=el.dataset.act;
+if(act==="tab") go(el.dataset.tab);
+else if(act==="today") startSession("今日の10問",todayNums());
+else if(act==="due") startSession("間隔復習",dueNums());
+else if(act==="weak") startSession("苦手だけ",weakNums());
+else if(act==="chapter"){ const ch=DATA.chapters.find(c=>c.num===Number(el.dataset.ch));
+startSession(`第${ch.num}章 ${ch.name}`,DATA.questions.filter(q=>q.chapter===ch.num).map(q=>q.num));}
+else if(act==="single") startSession("問"+el.dataset.num+"だけ",[Number(el.dataset.num)]);
+else if(act==="add-row"){ session.entries=readEntries();
+if(session.entries[el.dataset.side].length<6) session.entries[el.dataset.side].push(["",0]);
+renderQuiz();}
+else if(act==="del-row"){ session.entries=readEntries();
+const rows=session.entries[el.dataset.side];
+if(rows.length>1) rows.splice(Number(el.dataset.i),1); else rows[0]=["",0];
+renderQuiz();}
+else if(act==="grade") grade(false);
+else if(act==="giveup") grade(true);
+else if(act==="next"){ session.idx++; session.answered=false; session.entries=null; renderQuiz(); window.scrollTo(0,0);}
+else if(act==="retry-ng"){ const ng=session.nums.filter(n=>!session.results[n]);
+startSession("解き直し",ng);}
+else if(act==="pattern-ch"){ patternState.chapter=el.dataset.ch; renderPattern();}
+else if(act==="theme"){ applyTheme(el.dataset.theme); renderStats();}
+else if(act==="reset") openPin();
+else if(act==="pin-key"){ const n=el.dataset.n;
+if(n==="⌫") pinInput=pinInput.slice(0,-1);
+else if(pinInput.length<4) pinInput+=n;
+renderPin();}
+else if(act==="pin-cancel") closePin();
+else if(act==="pin-bg"&&ev.target===el) closePin();
+else if(act==="pin-do"){ if(pinInput!==PIN_CODE) return;
+store={v:1,q:{},days:{}}; save(); session=null; closePin(); go("home");}
+});
+document.addEventListener("input",ev=>{
+if(ev.target.classList&&(ev.target.classList.contains("amt")||ev.target.classList.contains("acc"))) syncTotals();
+});
+document.addEventListener("change",ev=>{
+if(ev.target.classList&&ev.target.classList.contains("acc")) syncTotals();
+});
+render();
+</script>
+<script>
+(function(){
+"use strict";
+if("serviceWorker" in window.navigator){
+window.addEventListener("load",function(){
+window.navigator.serviceWorker.register("sw.js").catch(function(){});
+});
+}
+var bar=document.getElementById("installBar");
+var btn=document.getElementById("installBtn");
+if(!bar||!btn) return;
+var guide=document.getElementById("installGuide");
+var closeBtn=document.getElementById("installClose");
+var DISMISS_KEY="boki3-install-dismissed-v1";
+function installDismissed(){
+try{ return localStorage.getItem(DISMISS_KEY)==="1";}catch(e){ return false;}
+}
+if(closeBtn) closeBtn.addEventListener("click",function(){
+try{ localStorage.setItem(DISMISS_KEY,"1");}catch(e){}
+bar.hidden=true;
+});
+var nameEl=document.getElementById("installName");
+var subEl=document.getElementById("installSub");
+var arrEl=document.getElementById("installArr");
+function inStandalone(){
+try{
+if(window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches) return true;
+}catch(e){}
+return window.navigator.standalone===true;
+}
+if(inStandalone()){ bar.hidden=true; return;}
+try{
+var mq=window.matchMedia("(display-mode: standalone)");
+var onChange=function(e){ if(e.matches||inStandalone()) bar.hidden=true;};
+if(mq.addEventListener) mq.addEventListener("change",onChange);
+else if(mq.addListener) mq.addListener(onChange);
+}catch(e){}
+var deferred=null;
+window.addEventListener("beforeinstallprompt",function(e){
+e.preventDefault();
+if(inStandalone()||installDismissed()) return;
+deferred=e;
+bar.hidden=false;
+});
+window.addEventListener("appinstalled",function(){
+deferred=null;
+bar.hidden=true;
+});
+var ua=(window.navigator&&window.navigator.userAgent)||"";
+var isIOS=/iPhone|iPad|iPod/i.test(ua)||
+(window.navigator.platform==="MacIntel"&&window.navigator.maxTouchPoints>1);
+if(isIOS){
+nameEl.textContent="ホーム画面に追加";
+subEl.textContent="ADD TO HOME SCREEN — アプリのように開けます";
+arrEl.textContent="＋";
+if(!installDismissed()) bar.hidden=false;
+}
+btn.addEventListener("click",function(){
+if(deferred){
+var p=deferred; deferred=null;
+p.prompt();
+if(p.userChoice&&p.userChoice.then){
+p.userChoice.then(function(choice){
+if(choice&&choice.outcome==="accepted") bar.hidden=true;
+}).catch(function(){});
+}
+return;
+}
+if(isIOS&&guide) guide.hidden=!guide.hidden;
+});
+})();
+</script>
+</body>
+</html>
